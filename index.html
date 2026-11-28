@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="es" xml:lang="es"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.4.553">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Dagoberto Salgado Horta">
+
+<title>Regresión logística binaria con R</title>
+<style>
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="index_files/libs/clipboard/clipboard.min.js"></script>
+<script src="index_files/libs/quarto-html/quarto.js"></script>
+<script src="index_files/libs/quarto-html/popper.min.js"></script>
+<script src="index_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="index_files/libs/quarto-html/anchor.min.js"></script>
+<link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="index_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="index_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="index_files/libs/bootstrap/bootstrap.min.css" rel="stylesheet" id="quarto-bootstrap" data-mode="light">
+<style>html{ scroll-behavior: smooth; }</style>
+<style>
+
+      .quarto-title-block .quarto-title-banner {
+        background: #98b6ed;
+      }
+</style>
+
+  <script>window.backupDefine = window.define; window.define = undefined;</script><script src="https://cdn.jsdelivr.net/npm/katex@0.15.1/dist/katex.min.js"></script>
+  <script>document.addEventListener("DOMContentLoaded", function () {
+ var mathElements = document.getElementsByClassName("math");
+ var macros = [];
+ for (var i = 0; i < mathElements.length; i++) {
+  var texText = mathElements[i].firstChild;
+  if (mathElements[i].tagName == "SPAN") {
+   katex.render(texText.data, mathElements[i], {
+    displayMode: mathElements[i].classList.contains('display'),
+    throwOnError: false,
+    macros: macros,
+    fleqn: false
+   });
+}}});
+  </script>
+  <script>window.define = window.backupDefine; window.backupDefine = undefined;</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.1/dist/katex.min.css">
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body>
+
+<header id="title-block-header" class="quarto-title-block default page-columns page-full">
+  <div class="quarto-title-banner page-columns page-full">
+    <div class="quarto-title column-page-left">
+      <h1 class="title">Regresión logística binaria con R</h1>
+            <p class="subtitle lead">Material didáctico</p>
+                      </div>
+  </div>
+    
+  <div class="quarto-title-meta-author column-page-left">
+    <div class="quarto-title-meta-heading">Autor/a</div>
+    <div class="quarto-title-meta-heading">Afiliación</div>
+    
+      <div class="quarto-title-meta-contents">
+      <p class="author">Dagoberto Salgado Horta </p>
+    </div>
+    <div class="quarto-title-meta-contents">
+          <p class="affiliation">
+              <a href="https://www.esap.edu.co/">
+              Escuela Superior de Administración Pública
+              </a>
+            </p>
+        </div>
+    </div>
+
+  <div class="quarto-title-meta column-page-left">
+
+        
+      <div>
+      <div class="quarto-title-meta-heading">Fecha de publicación</div>
+      <div class="quarto-title-meta-contents">
+        <p class="date">28 de noviembre de 2026</p>
+      </div>
+    </div>
+    
+      
+    </div>
+    
+  
+  </header><div id="quarto-content" class="page-columns page-rows-contents page-layout-full">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">Tabla de contenidos</h2>
+   
+  <ul>
+  <li><a href="#cargar-paquetes" id="toc-cargar-paquetes" class="nav-link active" data-scroll-target="#cargar-paquetes"><span class="header-section-number">1</span> .Cargar paquetes</a></li>
+  <li><a href="#introducción" id="toc-introducción" class="nav-link" data-scroll-target="#introducción"><span class="header-section-number">2</span> .Introducción</a>
+  <ul class="collapse">
+  <li><a href="#resultados-de-aprendizaje" id="toc-resultados-de-aprendizaje" class="nav-link" data-scroll-target="#resultados-de-aprendizaje"><span class="header-section-number">2.1</span> Resultados de aprendizaje</a></li>
+  </ul></li>
+  <li><a href="#fundamentos-teóricos" id="toc-fundamentos-teóricos" class="nav-link" data-scroll-target="#fundamentos-teóricos"><span class="header-section-number">3</span> .Fundamentos teóricos</a>
+  <ul class="collapse">
+  <li><a href="#qué-es-la-regresión-logística-binaria" id="toc-qué-es-la-regresión-logística-binaria" class="nav-link" data-scroll-target="#qué-es-la-regresión-logística-binaria"><span class="header-section-number">3.1</span> .¿Qué es la regresión logística binaria?</a></li>
+  <li><a href="#función-logística" id="toc-función-logística" class="nav-link" data-scroll-target="#función-logística"><span class="header-section-number">3.2</span> ,Función logística</a></li>
+  <li><a href="#odds-y-logit" id="toc-odds-y-logit" class="nav-link" data-scroll-target="#odds-y-logit"><span class="header-section-number">3.3</span> .Odds y logit</a></li>
+  <li><a href="#interpretación-de-los-coeficientes" id="toc-interpretación-de-los-coeficientes" class="nav-link" data-scroll-target="#interpretación-de-los-coeficientes"><span class="header-section-number">3.4</span> .Interpretación de los coeficientes</a></li>
+  <li><a href="#prueba-de-significancia-de-los-coeficientes" id="toc-prueba-de-significancia-de-los-coeficientes" class="nav-link" data-scroll-target="#prueba-de-significancia-de-los-coeficientes"><span class="header-section-number">3.5</span> .Prueba de significancia de los coeficientes</a></li>
+  <li><a href="#supuestos-y-aspectos-que-deben-revisarse" id="toc-supuestos-y-aspectos-que-deben-revisarse" class="nav-link" data-scroll-target="#supuestos-y-aspectos-que-deben-revisarse"><span class="header-section-number">3.6</span> .Supuestos y aspectos que deben revisarse</a></li>
+  </ul></li>
+  <li><a href="#aplicación-en-la-administración-pública" id="toc-aplicación-en-la-administración-pública" class="nav-link" data-scroll-target="#aplicación-en-la-administración-pública"><span class="header-section-number">4</span> .Aplicación en la Administración Pública</a>
+  <ul class="collapse">
+  <li><a href="#problema-de-investigación" id="toc-problema-de-investigación" class="nav-link" data-scroll-target="#problema-de-investigación"><span class="header-section-number">4.1</span> .Problema de investigación</a></li>
+  <li><a href="#definición-de-variables" id="toc-definición-de-variables" class="nav-link" data-scroll-target="#definición-de-variables"><span class="header-section-number">4.2</span> .Definición de variables</a></li>
+  </ul></li>
+  <li><a href="#desarrollo-del-ejemplo-completo-en-r" id="toc-desarrollo-del-ejemplo-completo-en-r" class="nav-link" data-scroll-target="#desarrollo-del-ejemplo-completo-en-r"><span class="header-section-number">5</span> .Desarrollo del ejemplo completo en R</a>
+  <ul class="collapse">
+  <li><a href="#instalación-y-carga-de-paquetes" id="toc-instalación-y-carga-de-paquetes" class="nav-link" data-scroll-target="#instalación-y-carga-de-paquetes"><span class="header-section-number">5.1</span> .Instalación y carga de paquetes</a></li>
+  <li><a href="#construcción-de-una-base-simulada" id="toc-construcción-de-una-base-simulada" class="nav-link" data-scroll-target="#construcción-de-una-base-simulada"><span class="header-section-number">5.2</span> .Construcción de una base simulada</a></li>
+  <li><a href="#exploración-de-los-datos" id="toc-exploración-de-los-datos" class="nav-link" data-scroll-target="#exploración-de-los-datos"><span class="header-section-number">5.3</span> .Exploración de los datos</a></li>
+  <li><a href="#estimación-del-modelo-logístico" id="toc-estimación-del-modelo-logístico" class="nav-link" data-scroll-target="#estimación-del-modelo-logístico"><span class="header-section-number">5.4</span> .Estimación del modelo logístico</a></li>
+  <li><a href="#interpretación-mediante-odds-ratios" id="toc-interpretación-mediante-odds-ratios" class="nav-link" data-scroll-target="#interpretación-mediante-odds-ratios"><span class="header-section-number">5.5</span> .Interpretación mediante odds ratios</a></li>
+  <li><a href="#probabilidades-estimadas" id="toc-probabilidades-estimadas" class="nav-link" data-scroll-target="#probabilidades-estimadas"><span class="header-section-number">5.6</span> .Probabilidades estimadas</a></li>
+  <li><a href="#clasificación-usando-un-umbral-de-0.50" id="toc-clasificación-usando-un-umbral-de-0.50" class="nav-link" data-scroll-target="#clasificación-usando-un-umbral-de-0.50"><span class="header-section-number">5.7</span> .Clasificación usando un umbral de 0.50</a></li>
+  <li><a href="#separación-entre-entrenamiento-y-prueba" id="toc-separación-entre-entrenamiento-y-prueba" class="nav-link" data-scroll-target="#separación-entre-entrenamiento-y-prueba"><span class="header-section-number">5.8</span> .Separación entre entrenamiento y prueba</a></li>
+  <li><a href="#predicción-y-matriz-de-confusión-en-prueba" id="toc-predicción-y-matriz-de-confusión-en-prueba" class="nav-link" data-scroll-target="#predicción-y-matriz-de-confusión-en-prueba"><span class="header-section-number">5.9</span> .Predicción y matriz de confusión en prueba</a></li>
+  <li><a href="#métricas-de-evaluación" id="toc-métricas-de-evaluación" class="nav-link" data-scroll-target="#métricas-de-evaluación"><span class="header-section-number">5.10</span> .Métricas de evaluación</a></li>
+  <li><a href="#curva-roc-y-auc" id="toc-curva-roc-y-auc" class="nav-link" data-scroll-target="#curva-roc-y-auc"><span class="header-section-number">5.11</span> .Curva ROC y AUC</a></li>
+  <li><a href="#diagnóstico-de-multicolinealidad" id="toc-diagnóstico-de-multicolinealidad" class="nav-link" data-scroll-target="#diagnóstico-de-multicolinealidad"><span class="header-section-number">5.12</span> .Diagnóstico de multicolinealidad</a></li>
+  <li><a href="#evaluación-de-ajuste-prueba-de-hosmer-lemeshow" id="toc-evaluación-de-ajuste-prueba-de-hosmer-lemeshow" class="nav-link" data-scroll-target="#evaluación-de-ajuste-prueba-de-hosmer-lemeshow"><span class="header-section-number">5.13</span> .Evaluación de ajuste: prueba de Hosmer-Lemeshow</a></li>
+  <li><a href="#predicción-de-trámites-nuevos" id="toc-predicción-de-trámites-nuevos" class="nav-link" data-scroll-target="#predicción-de-trámites-nuevos"><span class="header-section-number">5.14</span> .Predicción de trámites nuevos</a></li>
+  </ul></li>
+  <li><a href="#actividades-para-los-estudiantes" id="toc-actividades-para-los-estudiantes" class="nav-link" data-scroll-target="#actividades-para-los-estudiantes"><span class="header-section-number">6</span> .Actividades para los estudiantes</a>
+  <ul class="collapse">
+  <li><a href="#actividad-1.-comprensión-teórica" id="toc-actividad-1.-comprensión-teórica" class="nav-link" data-scroll-target="#actividad-1.-comprensión-teórica"><span class="header-section-number">6.1</span> .Actividad 1. Comprensión teórica</a></li>
+  <li><a href="#actividad-2.-interpretación-de-resultados" id="toc-actividad-2.-interpretación-de-resultados" class="nav-link" data-scroll-target="#actividad-2.-interpretación-de-resultados"><span class="header-section-number">6.2</span> .Actividad 2. Interpretación de resultados</a></li>
+  <li><a href="#actividad-3.-cambio-del-umbral-de-clasificación" id="toc-actividad-3.-cambio-del-umbral-de-clasificación" class="nav-link" data-scroll-target="#actividad-3.-cambio-del-umbral-de-clasificación"><span class="header-section-number">6.3</span> .Actividad 3. Cambio del umbral de clasificación</a></li>
+  <li><a href="#actividad-4.-nuevo-problema-de-clasificación" id="toc-actividad-4.-nuevo-problema-de-clasificación" class="nav-link" data-scroll-target="#actividad-4.-nuevo-problema-de-clasificación"><span class="header-section-number">6.4</span> .Actividad 4. Nuevo problema de clasificación</a></li>
+  <li><a href="#actividad-5.-proyecto-aplicado" id="toc-actividad-5.-proyecto-aplicado" class="nav-link" data-scroll-target="#actividad-5.-proyecto-aplicado"><span class="header-section-number">6.5</span> .Actividad 5. Proyecto aplicado</a></li>
+  </ul></li>
+  <li><a href="#consideraciones-éticas-para-el-sector-público" id="toc-consideraciones-éticas-para-el-sector-público" class="nav-link" data-scroll-target="#consideraciones-éticas-para-el-sector-público"><span class="header-section-number">7</span> .Consideraciones éticas para el sector público</a></li>
+  <li><a href="#glosario" id="toc-glosario" class="nav-link" data-scroll-target="#glosario"><span class="header-section-number">8</span> .Glosario</a></li>
+  <li><a href="#bibliografía-y-recursos" id="toc-bibliografía-y-recursos" class="nav-link" data-scroll-target="#bibliografía-y-recursos"><span class="header-section-number">9</span> .Bibliografía y recursos</a></li>
+  <li><a href="#conclusión" id="toc-conclusión" class="nav-link" data-scroll-target="#conclusión"><span class="header-section-number">10</span> .Conclusión</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content quarto-banner-title-block column-page-left" id="quarto-document-content">
+
+
+
+
+
+<div style="position:absolute; top:10px; right:10px;">
+<img src="Logo_Esap.png" width="160">
+</div>
+<style>
+body{
+  background-color:#f7f6ed;
+  font-size:130%;
+  text-align:justify;
+}
+</style>
+<section id="cargar-paquetes" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> .Cargar paquetes</h1>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>ipak <span class="ot">&lt;-</span> <span class="cf">function</span>(pkg){</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">options</span>(<span class="at">repos =</span> <span class="fu">c</span>(<span class="at">CRAN=</span><span class="st">"https://cloud.r-project.org"</span>))</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  new.pkg <span class="ot">&lt;-</span> pkg[<span class="sc">!</span>(pkg <span class="sc">%in%</span> <span class="fu">rownames</span>(<span class="fu">installed.packages</span>()))]</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span>(<span class="fu">length</span>(new.pkg)) <span class="fu">install.packages</span>(new.pkg, <span class="at">dependencies =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">invisible</span>(<span class="fu">lapply</span>(pkg, <span class="cf">function</span>(p)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">suppressPackageStartupMessages</span>(<span class="fu">library</span>(p, <span class="at">character.only =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>packages <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">"tidyverse"</span>,<span class="st">"kableExtra"</span>,<span class="st">"readxl"</span>)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="fu">ipak</span>(packages)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+<section id="introducción" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> .Introducción</h1>
+<p>La regresión logística binaria es una técnica de aprendizaje supervisado utilizada cuando la variable que se desea explicar o predecir tiene dos categorías. En la Administración Pública puede aplicarse, por ejemplo, para estimar la probabilidad de que un trámite se retrase, que una solicitud requiera revisión adicional o que un ciudadano vuelva a presentar una petición.</p>
+<p>En este módulo se desarrolla un ejemplo completo en R para estimar la probabilidad de retraso de un trámite administrativo. Se utilizarán datos simulados con fines pedagógicos; no representan información de una entidad real.</p>
+<section id="resultados-de-aprendizaje" class="level2" data-number="2.1">
+<h2 data-number="2.1" class="anchored" data-anchor-id="resultados-de-aprendizaje"><span class="header-section-number">2.1</span> Resultados de aprendizaje</h2>
+<p>Al finalizar, el estudiante podrá:</p>
+<ol type="1">
+<li>Explicar los fundamentos de la regresión logística binaria.</li>
+<li>Identificar la variable dependiente y las variables explicativas.</li>
+<li>Interpretar probabilidades, coeficientes y razones de momios (<em>odds ratios</em>).</li>
+<li>Estimar un modelo logístico binario en R.</li>
+<li>Evaluar la capacidad de clasificación mediante matriz de confusión y métricas.</li>
+<li>Reconocer las limitaciones y consideraciones éticas de su uso en el sector público.</li>
+</ol>
+</section>
+</section>
+<section id="fundamentos-teóricos" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> .Fundamentos teóricos</h1>
+<section id="qué-es-la-regresión-logística-binaria" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="qué-es-la-regresión-logística-binaria"><span class="header-section-number">3.1</span> .¿Qué es la regresión logística binaria?</h2>
+<p>La regresión logística binaria es un modelo estadístico que estima la probabilidad de ocurrencia de un evento cuando la variable dependiente tiene dos posibles resultados. Se suele codificar el evento de interés como <span class="math inline">Y=1</span> y la ausencia del evento como <span class="math inline">Y=0</span>.</p>
+<p>Ejemplo:</p>
+<ul>
+<li><span class="math inline">Y=1</span>: el trámite presenta retraso.</li>
+<li><span class="math inline">Y=0</span>: el trámite no presenta retraso.</li>
+</ul>
+<p>A diferencia de la regresión lineal, la regresión logística no predice directamente cualquier valor numérico. Estima una probabilidad comprendida entre 0 y 1:</p>
+<p><span class="math display">
+0 \leq P(Y=1\mid X) \leq 1
+</span></p>
+</section>
+<section id="función-logística" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="función-logística"><span class="header-section-number">3.2</span> ,Función logística</h2>
+<p>La probabilidad de que ocurra el evento se expresa como:</p>
+<p><span class="math display">
+P(Y=1\mid X)=
+\frac{1}{1+\exp[-(\beta_0+\beta_1X_1+\cdots+\beta_kX_k)]}
+</span></p>
+<p>Donde:</p>
+<ul>
+<li><span class="math inline">P(Y=1\mid X)</span>: probabilidad estimada de que ocurra el evento.</li>
+<li><span class="math inline">\beta_0</span>: intercepto.</li>
+<li><span class="math inline">\beta_j</span>: coeficiente asociado al predictor <span class="math inline">X_j</span>.</li>
+<li><span class="math inline">X_j</span>: variables explicativas.</li>
+<li><span class="math inline">\exp(\cdot)</span>: función exponencial.</li>
+</ul>
+<p>La expresión lineal:</p>
+<p><span class="math display">
+Z=\beta_0+\beta_1X_1+\cdots+\beta_kX_k
+</span></p>
+<p>se transforma mediante la función logística para obtener una probabilidad entre cero y uno.</p>
+</section>
+<section id="odds-y-logit" class="level2" data-number="3.3">
+<h2 data-number="3.3" class="anchored" data-anchor-id="odds-y-logit"><span class="header-section-number">3.3</span> .Odds y logit</h2>
+<p>Las <em>odds</em> o momios son la razón entre la probabilidad de que ocurra el evento y la probabilidad de que no ocurra:</p>
+<p><span class="math display">
+\text{Odds}=\frac{p}{1-p}
+</span></p>
+<p>El logit es el logaritmo natural de los momios:</p>
+<p><span class="math display">
+\log\left(\frac{p}{1-p}\right)
+=\beta_0+\beta_1X_1+\cdots+\beta_kX_k
+</span></p>
+<p>La regresión logística modela linealmente el logaritmo de los momios, no la probabilidad directamente.</p>
+</section>
+<section id="interpretación-de-los-coeficientes" class="level2" data-number="3.4">
+<h2 data-number="3.4" class="anchored" data-anchor-id="interpretación-de-los-coeficientes"><span class="header-section-number">3.4</span> .Interpretación de los coeficientes</h2>
+<p>Un coeficiente <span class="math inline">\beta_j</span> representa el cambio en el logaritmo de los momios del evento por un aumento de una unidad en <span class="math inline">X_j</span>, manteniendo constantes los demás predictores.</p>
+<p>Para facilitar la interpretación se calcula la razón de momios:</p>
+<p><span class="math display">
+OR_j=\exp(\beta_j)
+</span></p>
+<ul>
+<li>Si <span class="math inline">OR&gt;1</span>, aumentan los momios del evento.</li>
+<li>Si <span class="math inline">OR&lt;1</span>, disminuyen los momios del evento.</li>
+<li>Si <span class="math inline">OR=1</span>, no hay cambio en los momios.</li>
+</ul>
+<p><strong>Importante:</strong> un aumento del 20 % en los momios no equivale a un aumento de 20 puntos porcentuales en la probabilidad.</p>
+</section>
+<section id="prueba-de-significancia-de-los-coeficientes" class="level2" data-number="3.5">
+<h2 data-number="3.5" class="anchored" data-anchor-id="prueba-de-significancia-de-los-coeficientes"><span class="header-section-number">3.5</span> .Prueba de significancia de los coeficientes</h2>
+<p>En la salida de <code>summary(glm())</code>, R presenta pruebas de Wald para los coeficientes. Una hipótesis habitual es:</p>
+<p><span class="math display">
+H_0:\beta_j=0
+\qquad\text{frente a}\qquad
+H_1:\beta_j\neq 0
+</span></p>
+<p>Un valor p pequeño aporta evidencia contra la hipótesis nula, bajo los supuestos del modelo. La significancia estadística no demuestra causalidad ni garantiza utilidad predictiva.</p>
+</section>
+<section id="supuestos-y-aspectos-que-deben-revisarse" class="level2" data-number="3.6">
+<h2 data-number="3.6" class="anchored" data-anchor-id="supuestos-y-aspectos-que-deben-revisarse"><span class="header-section-number">3.6</span> .Supuestos y aspectos que deben revisarse</h2>
+<p>La regresión logística binaria no exige que la variable dependiente ni los predictores tengan distribución normal. Sin embargo, es necesario revisar:</p>
+<ol type="1">
+<li><strong>Respuesta binaria:</strong> la variable dependiente debe tener dos categorías.</li>
+<li><strong>Independencia:</strong> las observaciones deben ser independientes, o se debe modelar adecuadamente su dependencia.</li>
+<li><strong>Ausencia de multicolinealidad severa:</strong> los predictores no deben presentar relaciones lineales excesivas entre sí.</li>
+<li><strong>Linealidad en el logit:</strong> para predictores continuos, la relación con el logit debe ser razonablemente lineal, salvo que se incorporen transformaciones o términos no lineales.</li>
+<li><strong>Cantidad suficiente de información:</strong> debe haber observaciones y eventos suficientes para estimar los parámetros con estabilidad.</li>
+<li><strong>Ausencia de separación completa o cuasicompleta:</strong> ciertas combinaciones de predictores no deben predecir perfectamente las categorías.</li>
+</ol>
+<p>La calidad de los datos, los valores faltantes, los registros duplicados y la definición correcta del evento también deben revisarse.</p>
+</section>
+</section>
+<section id="aplicación-en-la-administración-pública" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> .Aplicación en la Administración Pública</h1>
+<section id="problema-de-investigación" class="level2" data-number="4.1">
+<h2 data-number="4.1" class="anchored" data-anchor-id="problema-de-investigación"><span class="header-section-number">4.1</span> .Problema de investigación</h2>
+<p>Una alcaldía desea identificar factores asociados con el retraso de los trámites administrativos y construir un modelo que estime la probabilidad de retraso de nuevos trámites. La información podría apoyar la revisión de cargas de trabajo y la identificación de cuellos de botella.</p>
+<p>La pregunta orientadora es:</p>
+<p><strong>¿Qué características de la gestión de un trámite están asociadas con una mayor probabilidad de que este se retrase?</strong></p>
+</section>
+<section id="definición-de-variables" class="level2" data-number="4.2">
+<h2 data-number="4.2" class="anchored" data-anchor-id="definición-de-variables"><span class="header-section-number">4.2</span> .Definición de variables</h2>
+<table class="table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variable</th>
+<th>Descripción</th>
+<th>Tipo</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>retraso</code></td>
+<td>1 = Sí; 0 = No</td>
+<td>Dependiente binaria</td>
+</tr>
+<tr class="even">
+<td><code>complejidad</code></td>
+<td>Nivel de complejidad, de 1 a 5</td>
+<td>Explicativa ordinal</td>
+</tr>
+<tr class="odd">
+<td><code>carga_trabajo</code></td>
+<td>Índice de carga de trabajo, de 10 a 100</td>
+<td>Explicativa numérica</td>
+</tr>
+<tr class="even">
+<td><code>funcionarios</code></td>
+<td>Número de funcionarios disponibles</td>
+<td>Explicativa numérica</td>
+</tr>
+<tr class="odd">
+<td><code>digitalizacion</code></td>
+<td>Porcentaje de digitalización, de 0 a 100</td>
+<td>Explicativa numérica</td>
+</tr>
+<tr class="even">
+<td><code>documentos_incompletos</code></td>
+<td>1 = Sí; 0 = No</td>
+<td>Explicativa binaria</td>
+</tr>
+<tr class="odd">
+<td><code>capacitacion</code></td>
+<td>Horas de capacitación del equipo</td>
+<td>Explicativa numérica</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="desarrollo-del-ejemplo-completo-en-r" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> .Desarrollo del ejemplo completo en R</h1>
+<section id="instalación-y-carga-de-paquetes" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="instalación-y-carga-de-paquetes"><span class="header-section-number">5.1</span> .Instalación y carga de paquetes</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Ejecutar una sola vez si no están instalados</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("dplyr")</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("ggplot2")</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("car")</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("ResourceSelection")</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages("pROC")</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>Los paquetes <code>car</code>, <code>ResourceSelection</code> y <code>pROC</code> se utilizarán en secciones posteriores. Si se desea ejecutar todo el documento, instálelos y cárguelos:</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages(c("car", "ResourceSelection", "pROC"))</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(car)</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ResourceSelection)</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(pROC)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+</section>
+<section id="construcción-de-una-base-simulada" class="level2" data-number="5.2">
+<h2 data-number="5.2" class="anchored" data-anchor-id="construcción-de-una-base-simulada"><span class="header-section-number">5.2</span> .Construcción de una base simulada</h2>
+<p>Se simularán 1.200 trámites. La probabilidad de retraso se construye de modo que aumente con la complejidad, la carga de trabajo y la documentación incompleta, y disminuya con la disponibilidad de funcionarios, la digitalización y la capacitación.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">2026</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>n <span class="ot">&lt;-</span> <span class="dv">1200</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>datos <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">complejidad =</span> <span class="fu">sample</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>, n, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">carga_trabajo =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">10</span>, <span class="dv">100</span>), <span class="dv">1</span>),</span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">funcionarios =</span> <span class="fu">sample</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">15</span>, n, <span class="at">replace =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">digitalizacion =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">0</span>, <span class="dv">100</span>), <span class="dv">1</span>),</span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">documentos_incompletos =</span> <span class="fu">rbinom</span>(n, <span class="dv">1</span>, <span class="fl">0.25</span>),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">capacitacion =</span> <span class="fu">round</span>(<span class="fu">runif</span>(n, <span class="dv">0</span>, <span class="dv">40</span>), <span class="dv">1</span>)</span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Predictor lineal utilizado para generar la respuesta simulada</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>eta <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fl">2.3</span> <span class="sc">+</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.38</span> <span class="sc">*</span> datos<span class="sc">$</span>complejidad <span class="sc">+</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.025</span> <span class="sc">*</span> datos<span class="sc">$</span>carga_trabajo <span class="sc">-</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.10</span> <span class="sc">*</span> datos<span class="sc">$</span>funcionarios <span class="sc">-</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.018</span> <span class="sc">*</span> datos<span class="sc">$</span>digitalizacion <span class="sc">+</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.95</span> <span class="sc">*</span> datos<span class="sc">$</span>documentos_incompletos <span class="sc">-</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a>  <span class="fl">0.025</span> <span class="sc">*</span> datos<span class="sc">$</span>capacitacion</span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a><span class="co"># Transformación logística</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>p_retraso <span class="ot">&lt;-</span> <span class="dv">1</span> <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> <span class="fu">exp</span>(<span class="sc">-</span>eta))</span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a><span class="co"># Variable dependiente binaria</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>datos<span class="sc">$</span>retraso <span class="ot">&lt;-</span> <span class="fu">rbinom</span>(n, <span class="at">size =</span> <span class="dv">1</span>, <span class="at">prob =</span> p_retraso)</span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a><span class="co"># Etiquetas para facilitar la lectura</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a>datos<span class="sc">$</span>retraso_factor <span class="ot">&lt;-</span> <span class="fu">factor</span>(</span>
+<span id="cb4-31"><a href="#cb4-31" aria-hidden="true" tabindex="-1"></a>  datos<span class="sc">$</span>retraso,</span>
+<span id="cb4-32"><a href="#cb4-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb4-33"><a href="#cb4-33" aria-hidden="true" tabindex="-1"></a>  <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"No"</span>, <span class="st">"Si"</span>)</span>
+<span id="cb4-34"><a href="#cb4-34" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb4-35"><a href="#cb4-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-36"><a href="#cb4-36" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(datos)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  complejidad carga_trabajo funcionarios digitalizacion documentos_incompletos
+1           5          43.5            7           69.5                      0
+2           1          91.0            8           21.4                      0
+3           1          21.3            7           18.0                      0
+4           5          29.9            9           58.0                      0
+5           3          52.6            6           40.8                      1
+6           4          63.9           14           33.5                      0
+  capacitacion retraso retraso_factor
+1         33.6       0             No
+2          7.6       0             No
+3          1.4       0             No
+4         36.3       0             No
+5         11.5       0             No
+6         16.8       0             No</code></pre>
+</div>
+</div>
+</section>
+<section id="exploración-de-los-datos" class="level2" data-number="5.3">
+<h2 data-number="5.3" class="anchored" data-anchor-id="exploración-de-los-datos"><span class="header-section-number">5.3</span> .Exploración de los datos</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">str</span>(datos)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>'data.frame':   1200 obs. of  8 variables:
+ $ complejidad           : int  5 1 1 5 3 4 4 5 4 2 ...
+ $ carga_trabajo         : num  43.5 91 21.3 29.9 52.6 63.9 33.8 73.3 55.5 58.3 ...
+ $ funcionarios          : int  7 8 7 9 6 14 3 6 15 8 ...
+ $ digitalizacion        : num  69.5 21.4 18 58 40.8 33.5 6.2 21 19.8 87 ...
+ $ documentos_incompletos: int  0 0 0 0 1 0 0 1 0 1 ...
+ $ capacitacion          : num  33.6 7.6 1.4 36.3 11.5 16.8 28.3 34.2 3.5 29.8 ...
+ $ retraso               : int  0 0 0 0 0 0 0 1 1 0 ...
+ $ retraso_factor        : Factor w/ 2 levels "No","Si": 1 1 1 1 1 1 1 2 2 1 ...</code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(datos)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  complejidad   carga_trabajo    funcionarios    digitalizacion  
+ Min.   :1.00   Min.   :10.00   Min.   : 2.000   Min.   :  0.00  
+ 1st Qu.:2.00   1st Qu.:33.00   1st Qu.: 5.000   1st Qu.: 25.90  
+ Median :3.00   Median :55.65   Median : 8.000   Median : 50.65  
+ Mean   :2.96   Mean   :54.80   Mean   : 8.338   Mean   : 50.52  
+ 3rd Qu.:4.00   3rd Qu.:76.90   3rd Qu.:12.000   3rd Qu.: 75.50  
+ Max.   :5.00   Max.   :99.80   Max.   :15.000   Max.   :100.00  
+ documentos_incompletos  capacitacion      retraso       retraso_factor
+ Min.   :0.0000         Min.   : 0.10   Min.   :0.0000   No:964        
+ 1st Qu.:0.0000         1st Qu.:10.78   1st Qu.:0.0000   Si:236        
+ Median :0.0000         Median :21.05   Median :0.0000                 
+ Mean   :0.2308         Mean   :20.77   Mean   :0.1967                 
+ 3rd Qu.:0.0000         3rd Qu.:31.20   3rd Qu.:0.0000                 
+ Max.   :1.0000         Max.   :40.00   Max.   :1.0000                 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Frecuencia y porcentaje de trámites retrasados</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(datos<span class="sc">$</span>retraso_factor)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+ No  Si 
+964 236 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">prop.table</span>(<span class="fu">table</span>(datos<span class="sc">$</span>retraso_factor)) <span class="sc">*</span> <span class="dv">100</span>, <span class="dv">2</span>)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+   No    Si 
+80.33 19.67 </code></pre>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(datos, <span class="fu">aes</span>(<span class="at">x =</span> retraso_factor, <span class="at">fill =</span> retraso_factor)) <span class="sc">+</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_bar</span>() <span class="sc">+</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Trámites según presencia de retraso"</span>,</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Estado del trámite"</span>,</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frecuencia"</span>,</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"Retraso"</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>() <span class="sc">+</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-6-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>La exploración permite verificar que existen trámites en las dos categorías y conocer la frecuencia relativa del evento. En bases reales también deben revisarse faltantes, duplicados, rangos imposibles y consistencia de las fechas.</p>
+</section>
+<section id="estimación-del-modelo-logístico" class="level2" data-number="5.4">
+<h2 data-number="5.4" class="anchored" data-anchor-id="estimación-del-modelo-logístico"><span class="header-section-number">5.4</span> .Estimación del modelo logístico</h2>
+<p>Se utiliza <code>glm()</code> con la familia <code>binomial</code> y enlace logit. La respuesta <code>retraso</code> está codificada como 0 y 1.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>modelo <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  retraso <span class="sc">~</span> complejidad <span class="sc">+</span> carga_trabajo <span class="sc">+</span> funcionarios <span class="sc">+</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    digitalizacion <span class="sc">+</span> documentos_incompletos <span class="sc">+</span> capacitacion,</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> datos,</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">"logit"</span>)</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(modelo)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+glm(formula = retraso ~ complejidad + carga_trabajo + funcionarios + 
+    digitalizacion + documentos_incompletos + capacitacion, family = binomial(link = "logit"), 
+    data = datos)
+
+Coefficients:
+                        Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)            -2.463039   0.376540  -6.541 6.10e-11 ***
+complejidad             0.359474   0.057696   6.231 4.65e-10 ***
+carga_trabajo           0.024855   0.003275   7.590 3.20e-14 ***
+funcionarios           -0.063754   0.020141  -3.165  0.00155 ** 
+digitalizacion         -0.018805   0.002912  -6.457 1.07e-10 ***
+documentos_incompletos  1.165752   0.174064   6.697 2.12e-11 ***
+capacitacion           -0.023885   0.006969  -3.427  0.00061 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 1189.79  on 1199  degrees of freedom
+Residual deviance:  993.43  on 1193  degrees of freedom
+AIC: 1007.4
+
+Number of Fisher Scoring iterations: 5</code></pre>
+</div>
+</div>
+<p>La salida presenta:</p>
+<ul>
+<li><strong>Estimate:</strong> coeficiente estimado.</li>
+<li><strong>Std. Error:</strong> error estándar.</li>
+<li><strong>z value:</strong> estadístico de Wald.</li>
+<li><strong>Pr(&gt;|z|):</strong> valor p asociado a la prueba del coeficiente.</li>
+</ul>
+<p>Un coeficiente positivo se asocia con mayores log-odds de retraso; uno negativo, con menores log-odds, manteniendo constantes las demás variables.</p>
+</section>
+<section id="interpretación-mediante-odds-ratios" class="level2" data-number="5.5">
+<h2 data-number="5.5" class="anchored" data-anchor-id="interpretación-mediante-odds-ratios"><span class="header-section-number">5.5</span> .Interpretación mediante odds ratios</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Odds ratios</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>OR <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">coef</span>(modelo))</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>OR</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>           (Intercept)            complejidad          carga_trabajo 
+            0.08517568             1.43257625             1.02516681 
+          funcionarios         digitalizacion documentos_incompletos 
+            0.93823531             0.98137032             3.20833619 
+          capacitacion 
+            0.97639841 </code></pre>
+</div>
+</div>
+<p>También se pueden calcular intervalos de confianza del 95 %:</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>IC_OR <span class="ot">&lt;-</span> <span class="fu">exp</span>(<span class="fu">confint</span>(modelo))</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>tabla_OR <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Variable =</span> <span class="fu">names</span>(<span class="fu">coef</span>(modelo)),</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Coeficiente =</span> <span class="fu">coef</span>(modelo),</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">OR =</span> <span class="fu">exp</span>(<span class="fu">coef</span>(modelo)),</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">LI_95 =</span> IC_OR[, <span class="dv">1</span>],</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">LS_95 =</span> IC_OR[, <span class="dv">2</span>],</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">Valor_p =</span> <span class="fu">summary</span>(modelo)<span class="sc">$</span>coefficients[, <span class="dv">4</span>],</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">NULL</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>tabla_OR</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>                Variable Coeficiente         OR      LI_95     LS_95
+1            (Intercept) -2.46303937 0.08517568 0.04022229 0.1762392
+2            complejidad  0.35947440 1.43257625 1.28094429 1.6063870
+3          carga_trabajo  0.02485534 1.02516681 1.01870114 1.0318760
+4           funcionarios -0.06375450 0.93823531 0.90162449 0.9757703
+5         digitalizacion -0.01880540 0.98137032 0.97570592 0.9869204
+6 documentos_incompletos  1.16575248 3.20833619 2.28142621 4.5172558
+7           capacitacion -0.02388457 0.97639841 0.96305248 0.9897528
+       Valor_p
+1 6.100847e-11
+2 4.649147e-10
+3 3.201537e-14
+4 1.548423e-03
+5 1.068658e-10
+6 2.123790e-11
+7 6.100247e-04</code></pre>
+</div>
+</div>
+<p><strong>Guía para interpretar:</strong></p>
+<ul>
+<li>Si el OR de <code>complejidad</code> es mayor que 1, un aumento de una unidad en complejidad se asocia con mayores momios de retraso, manteniendo constantes los demás predictores.</li>
+<li>Si el OR de <code>digitalizacion</code> es menor que 1, un aumento de una unidad en el porcentaje de digitalización se asocia con menores momios de retraso.</li>
+<li>Para <code>documentos_incompletos</code>, el OR compara los momios de retraso entre trámites con documentación incompleta y trámites sin esa condición.</li>
+</ul>
+<p>Los resultados numéricos deben leerse directamente de la tabla producida al ejecutar el documento.</p>
+</section>
+<section id="probabilidades-estimadas" class="level2" data-number="5.6">
+<h2 data-number="5.6" class="anchored" data-anchor-id="probabilidades-estimadas"><span class="header-section-number">5.6</span> .Probabilidades estimadas</h2>
+<p>Se calculan probabilidades para las observaciones:</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>datos<span class="sc">$</span>probabilidad <span class="ot">&lt;-</span> <span class="fu">predict</span>(</span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  modelo,</span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">newdata =</span> datos,</span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"response"</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(datos[, <span class="fu">c</span>(<span class="st">"retraso"</span>, <span class="st">"probabilidad"</span>)])</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  retraso probabilidad
+1       0   0.10524695
+2       0   0.28176500
+3       0   0.08375689
+4       0   0.07914608
+5       0   0.41679782
+6       0   0.20412815</code></pre>
+</div>
+</div>
+<p>Visualizamos la distribución de las probabilidades estimadas:</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(datos, <span class="fu">aes</span>(<span class="at">x =</span> probabilidad, <span class="at">fill =</span> retraso_factor)) <span class="sc">+</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">bins =</span> <span class="dv">25</span>, <span class="at">alpha =</span> <span class="fl">0.65</span>, <span class="at">position =</span> <span class="st">"identity"</span>) <span class="sc">+</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Probabilidades estimadas de retraso"</span>,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Probabilidad estimada"</span>,</span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Frecuencia"</span>,</span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">fill =</span> <span class="st">"Retraso observado"</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-11-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+</div>
+</section>
+<section id="clasificación-usando-un-umbral-de-0.50" class="level2" data-number="5.7">
+<h2 data-number="5.7" class="anchored" data-anchor-id="clasificación-usando-un-umbral-de-0.50"><span class="header-section-number">5.7</span> .Clasificación usando un umbral de 0.50</h2>
+<p>La probabilidad estimada se convierte en una categoría. Si es igual o superior a 0.50, se clasifica como retraso; en caso contrario, como no retraso.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>umbral <span class="ot">&lt;-</span> <span class="fl">0.50</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>datos<span class="sc">$</span>prediccion <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>  datos<span class="sc">$</span>probabilidad <span class="sc">&gt;=</span> umbral,</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>  <span class="dv">1</span>,</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>  <span class="dv">0</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="fu">table</span>(</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">Observado =</span> datos<span class="sc">$</span>retraso,</span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">Predicho =</span> datos<span class="sc">$</span>prediccion</span>
+<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>         Predicho
+Observado   0   1
+        0 940  24
+        1 180  56</code></pre>
+</div>
+</div>
+<p>Este ejemplo muestra la clasificación sobre los datos usados para estimar el modelo y sirve para explicar el procedimiento. No debe presentarse como una evaluación imparcial del rendimiento, porque el modelo ya utilizó esos datos para entrenarse. La evaluación válida se realiza en datos reservados, como se explica a continuación.</p>
+</section>
+<section id="separación-entre-entrenamiento-y-prueba" class="level2" data-number="5.8">
+<h2 data-number="5.8" class="anchored" data-anchor-id="separación-entre-entrenamiento-y-prueba"><span class="header-section-number">5.8</span> .Separación entre entrenamiento y prueba</h2>
+<p>Se separan los datos para evaluar el modelo en observaciones que no participaron en su estimación. Se mantiene aproximadamente la proporción de las dos categorías en ambos conjuntos.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>)</span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>indices_entrenamiento <span class="ot">&lt;-</span> <span class="fu">unlist</span>(</span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lapply</span>(<span class="fu">split</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(datos)), datos<span class="sc">$</span>retraso), <span class="cf">function</span>(ind) {</span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">sample</span>(ind, <span class="at">size =</span> <span class="fu">floor</span>(<span class="fl">0.70</span> <span class="sc">*</span> <span class="fu">length</span>(ind)))</span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>  })</span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>entrenamiento <span class="ot">&lt;-</span> datos[indices_entrenamiento, ]</span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>prueba <span class="ot">&lt;-</span> datos[<span class="sc">-</span>indices_entrenamiento, ]</span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.table</span>(<span class="fu">table</span>(entrenamiento<span class="sc">$</span>retraso))</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+        0         1 
+0.8033373 0.1966627 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="fu">prop.table</span>(<span class="fu">table</span>(prueba<span class="sc">$</span>retraso))</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+        0         1 
+0.8033241 0.1966759 </code></pre>
+</div>
+</div>
+<p>Se vuelve a estimar el modelo usando únicamente el conjunto de entrenamiento:</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>modelo_train <span class="ot">&lt;-</span> <span class="fu">glm</span>(</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a>  retraso <span class="sc">~</span> complejidad <span class="sc">+</span> carga_trabajo <span class="sc">+</span> funcionarios <span class="sc">+</span></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a>    digitalizacion <span class="sc">+</span> documentos_incompletos <span class="sc">+</span> capacitacion,</span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> entrenamiento,</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">family =</span> <span class="fu">binomial</span>(<span class="at">link =</span> <span class="st">"logit"</span>)</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(modelo_train)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+glm(formula = retraso ~ complejidad + carga_trabajo + funcionarios + 
+    digitalizacion + documentos_incompletos + capacitacion, family = binomial(link = "logit"), 
+    data = entrenamiento)
+
+Coefficients:
+                        Estimate Std. Error z value Pr(&gt;|z|)    
+(Intercept)            -2.622326   0.448293  -5.850 4.93e-09 ***
+complejidad             0.354172   0.068323   5.184 2.17e-07 ***
+carga_trabajo           0.022798   0.003901   5.844 5.10e-09 ***
+funcionarios           -0.034686   0.024180  -1.434  0.15144    
+digitalizacion         -0.016716   0.003457  -4.835 1.33e-06 ***
+documentos_incompletos  1.130142   0.206186   5.481 4.22e-08 ***
+capacitacion           -0.024516   0.008226  -2.980  0.00288 ** 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+(Dispersion parameter for binomial family taken to be 1)
+
+    Null deviance: 831.85  on 838  degrees of freedom
+Residual deviance: 709.00  on 832  degrees of freedom
+AIC: 723
+
+Number of Fisher Scoring iterations: 5</code></pre>
+</div>
+</div>
+</section>
+<section id="predicción-y-matriz-de-confusión-en-prueba" class="level2" data-number="5.9">
+<h2 data-number="5.9" class="anchored" data-anchor-id="predicción-y-matriz-de-confusión-en-prueba"><span class="header-section-number">5.9</span> .Predicción y matriz de confusión en prueba</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a>prob_prueba <span class="ot">&lt;-</span> <span class="fu">predict</span>(</span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>  modelo_train,</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">newdata =</span> prueba,</span>
+<span id="cb32-4"><a href="#cb32-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"response"</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb32-6"><a href="#cb32-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-7"><a href="#cb32-7" aria-hidden="true" tabindex="-1"></a>pred_prueba <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(prob_prueba <span class="sc">&gt;=</span> <span class="fl">0.50</span>, <span class="dv">1</span>, <span class="dv">0</span>)</span>
+<span id="cb32-8"><a href="#cb32-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-9"><a href="#cb32-9" aria-hidden="true" tabindex="-1"></a>matriz <span class="ot">&lt;-</span> <span class="fu">table</span>(</span>
+<span id="cb32-10"><a href="#cb32-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">Observado =</span> prueba<span class="sc">$</span>retraso,</span>
+<span id="cb32-11"><a href="#cb32-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">Predicho =</span> pred_prueba</span>
+<span id="cb32-12"><a href="#cb32-12" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb32-13"><a href="#cb32-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb32-14"><a href="#cb32-14" aria-hidden="true" tabindex="-1"></a>matriz</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>         Predicho
+Observado   0   1
+        0 285   5
+        1  53  18</code></pre>
+</div>
+</div>
+<p>La matriz contiene:</p>
+<ul>
+<li>Verdaderos positivos (VP): retrasos correctamente identificados.</li>
+<li>Verdaderos negativos (VN): trámites sin retraso correctamente identificados.</li>
+<li>Falsos positivos (FP): trámites señalados como retrasados que no se retrasaron.</li>
+<li>Falsos negativos (FN): retrasos que el modelo no identificó.</li>
+</ul>
+</section>
+<section id="métricas-de-evaluación" class="level2" data-number="5.10">
+<h2 data-number="5.10" class="anchored" data-anchor-id="métricas-de-evaluación"><span class="header-section-number">5.10</span> .Métricas de evaluación</h2>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a>VP <span class="ot">&lt;-</span> matriz[<span class="st">"1"</span>, <span class="st">"1"</span>]</span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>VN <span class="ot">&lt;-</span> matriz[<span class="st">"0"</span>, <span class="st">"0"</span>]</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>FP <span class="ot">&lt;-</span> matriz[<span class="st">"0"</span>, <span class="st">"1"</span>]</span>
+<span id="cb34-4"><a href="#cb34-4" aria-hidden="true" tabindex="-1"></a>FN <span class="ot">&lt;-</span> matriz[<span class="st">"1"</span>, <span class="st">"0"</span>]</span>
+<span id="cb34-5"><a href="#cb34-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-6"><a href="#cb34-6" aria-hidden="true" tabindex="-1"></a>exactitud <span class="ot">&lt;-</span> (VP <span class="sc">+</span> VN) <span class="sc">/</span> <span class="fu">sum</span>(matriz)</span>
+<span id="cb34-7"><a href="#cb34-7" aria-hidden="true" tabindex="-1"></a>precision <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(VP <span class="sc">+</span> FP <span class="sc">==</span> <span class="dv">0</span>, <span class="cn">NA</span>, VP <span class="sc">/</span> (VP <span class="sc">+</span> FP))</span>
+<span id="cb34-8"><a href="#cb34-8" aria-hidden="true" tabindex="-1"></a>sensibilidad <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(VP <span class="sc">+</span> FN <span class="sc">==</span> <span class="dv">0</span>, <span class="cn">NA</span>, VP <span class="sc">/</span> (VP <span class="sc">+</span> FN))</span>
+<span id="cb34-9"><a href="#cb34-9" aria-hidden="true" tabindex="-1"></a>especificidad <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(VN <span class="sc">+</span> FP <span class="sc">==</span> <span class="dv">0</span>, <span class="cn">NA</span>, VN <span class="sc">/</span> (VN <span class="sc">+</span> FP))</span>
+<span id="cb34-10"><a href="#cb34-10" aria-hidden="true" tabindex="-1"></a>f1 <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(</span>
+<span id="cb34-11"><a href="#cb34-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">is.na</span>(precision) <span class="sc">||</span> <span class="fu">is.na</span>(sensibilidad) <span class="sc">||</span></span>
+<span id="cb34-12"><a href="#cb34-12" aria-hidden="true" tabindex="-1"></a>    precision <span class="sc">+</span> sensibilidad <span class="sc">==</span> <span class="dv">0</span>,</span>
+<span id="cb34-13"><a href="#cb34-13" aria-hidden="true" tabindex="-1"></a>  <span class="cn">NA</span>,</span>
+<span id="cb34-14"><a href="#cb34-14" aria-hidden="true" tabindex="-1"></a>  <span class="dv">2</span> <span class="sc">*</span> precision <span class="sc">*</span> sensibilidad <span class="sc">/</span> (precision <span class="sc">+</span> sensibilidad)</span>
+<span id="cb34-15"><a href="#cb34-15" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb34-16"><a href="#cb34-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-17"><a href="#cb34-17" aria-hidden="true" tabindex="-1"></a>metricas <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb34-18"><a href="#cb34-18" aria-hidden="true" tabindex="-1"></a>  <span class="at">Indicador =</span> <span class="fu">c</span>(</span>
+<span id="cb34-19"><a href="#cb34-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Exactitud"</span>, <span class="st">"Precisión"</span>, <span class="st">"Sensibilidad"</span>,</span>
+<span id="cb34-20"><a href="#cb34-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Especificidad"</span>, <span class="st">"F1"</span></span>
+<span id="cb34-21"><a href="#cb34-21" aria-hidden="true" tabindex="-1"></a>  ),</span>
+<span id="cb34-22"><a href="#cb34-22" aria-hidden="true" tabindex="-1"></a>  <span class="at">Valor =</span> <span class="fu">round</span>(<span class="fu">c</span>(</span>
+<span id="cb34-23"><a href="#cb34-23" aria-hidden="true" tabindex="-1"></a>    exactitud, precision, sensibilidad, especificidad, f1</span>
+<span id="cb34-24"><a href="#cb34-24" aria-hidden="true" tabindex="-1"></a>  ), <span class="dv">3</span>)</span>
+<span id="cb34-25"><a href="#cb34-25" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb34-26"><a href="#cb34-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb34-27"><a href="#cb34-27" aria-hidden="true" tabindex="-1"></a>metricas</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>      Indicador Valor
+1     Exactitud 0.839
+2     Precisión 0.783
+3  Sensibilidad 0.254
+4 Especificidad 0.983
+5            F1 0.383</code></pre>
+</div>
+</div>
+<p>Interpretación:</p>
+<ul>
+<li><strong>Exactitud:</strong> proporción de clasificaciones correctas.</li>
+<li><strong>Precisión:</strong> proporción de alertas de retraso que realmente fueron retrasos.</li>
+<li><strong>Sensibilidad:</strong> proporción de retrasos reales detectados.</li>
+<li><strong>Especificidad:</strong> proporción de trámites sin retraso correctamente reconocidos.</li>
+<li><strong>F1:</strong> resumen que combina precisión y sensibilidad.</li>
+</ul>
+<p>En una entidad pública puede ser importante reducir los falsos negativos para no dejar sin atención trámites que efectivamente están en riesgo. Sin embargo, demasiados falsos positivos pueden saturar la capacidad de revisión. La selección del umbral debe responder a estas consecuencias y no únicamente a una regla automática.</p>
+</section>
+<section id="curva-roc-y-auc" class="level2" data-number="5.11">
+<h2 data-number="5.11" class="anchored" data-anchor-id="curva-roc-y-auc"><span class="header-section-number">5.11</span> .Curva ROC y AUC</h2>
+<p>La curva ROC permite examinar el equilibrio entre sensibilidad y tasa de falsos positivos para diferentes umbrales. El AUC resume la capacidad de discriminación del modelo: cuanto más se aproxima a 1, mejor separa las dos clases; un valor cercano a 0.5 indica discriminación similar al azar.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a>roc_modelo <span class="ot">&lt;-</span> <span class="fu">roc</span>(</span>
+<span id="cb36-2"><a href="#cb36-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">response =</span> prueba<span class="sc">$</span>retraso,</span>
+<span id="cb36-3"><a href="#cb36-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">predictor =</span> prob_prueba,</span>
+<span id="cb36-4"><a href="#cb36-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">quiet =</span> <span class="cn">TRUE</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb36-6"><a href="#cb36-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb36-7"><a href="#cb36-7" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(</span>
+<span id="cb36-8"><a href="#cb36-8" aria-hidden="true" tabindex="-1"></a>  roc_modelo,</span>
+<span id="cb36-9"><a href="#cb36-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">col =</span> <span class="st">"blue"</span>,</span>
+<span id="cb36-10"><a href="#cb36-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">main =</span> <span class="st">"Curva ROC - Regresión logística binaria"</span></span>
+<span id="cb36-11"><a href="#cb36-11" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output-display">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="index_files/figure-html/unnamed-chunk-17-1.png" class="img-fluid quarto-figure quarto-figure-center figure-img" style="width:70.0%"></p>
+</figure>
+</div>
+</div>
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="fu">auc</span>(roc_modelo)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>Area under the curve: 0.7876</code></pre>
+</div>
+</div>
+<p>El AUC no mide calibración ni demuestra que las probabilidades sean correctas para cada grupo. Debe analizarse junto con otras métricas y con el contexto de aplicación.</p>
+</section>
+<section id="diagnóstico-de-multicolinealidad" class="level2" data-number="5.12">
+<h2 data-number="5.12" class="anchored" data-anchor-id="diagnóstico-de-multicolinealidad"><span class="header-section-number">5.12</span> .Diagnóstico de multicolinealidad</h2>
+<p>El factor de inflación de la varianza (VIF) permite identificar relaciones lineales elevadas entre predictores. En modelos logísticos se usa como diagnóstico orientativo.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>car<span class="sc">::</span><span class="fu">vif</span>(modelo_train)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>           complejidad          carga_trabajo           funcionarios 
+              1.025319               1.044705               1.003329 
+        digitalizacion documentos_incompletos           capacitacion 
+              1.039529               1.023957               1.005202 </code></pre>
+</div>
+</div>
+<p>Valores altos pueden indicar que algunos predictores contienen información redundante y que los coeficientes pueden estimarse con menor estabilidad. No existe un único punto de corte que resuelva todos los casos; se debe considerar el contexto y la estructura de los datos.</p>
+</section>
+<section id="evaluación-de-ajuste-prueba-de-hosmer-lemeshow" class="level2" data-number="5.13">
+<h2 data-number="5.13" class="anchored" data-anchor-id="evaluación-de-ajuste-prueba-de-hosmer-lemeshow"><span class="header-section-number">5.13</span> .Evaluación de ajuste: prueba de Hosmer-Lemeshow</h2>
+<p>La prueba de Hosmer-Lemeshow compara frecuencias observadas y esperadas en grupos de riesgo. Su resultado debe interpretarse con cautela, pues depende del tamaño de muestra y de la agrupación.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>ResourceSelection<span class="sc">::</span><span class="fu">hoslem.test</span>(</span>
+<span id="cb41-2"><a href="#cb41-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">x =</span> prueba<span class="sc">$</span>retraso,</span>
+<span id="cb41-3"><a href="#cb41-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">y =</span> prob_prueba,</span>
+<span id="cb41-4"><a href="#cb41-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">g =</span> <span class="dv">10</span></span>
+<span id="cb41-5"><a href="#cb41-5" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Hosmer and Lemeshow goodness of fit (GOF) test
+
+data:  prueba$retraso, prob_prueba
+X-squared = 9.2077, df = 8, p-value = 0.3251</code></pre>
+</div>
+</div>
+<p>La hipótesis nula de esta prueba plantea que no hay evidencia de falta de ajuste según la comparación agrupada. Un valor p pequeño puede indicar diferencias entre frecuencias observadas y esperadas. No rechazar la hipótesis nula no demuestra que el modelo sea perfecto.</p>
+</section>
+<section id="predicción-de-trámites-nuevos" class="level2" data-number="5.14">
+<h2 data-number="5.14" class="anchored" data-anchor-id="predicción-de-trámites-nuevos"><span class="header-section-number">5.14</span> .Predicción de trámites nuevos</h2>
+<p>El modelo puede estimar probabilidades para nuevos trámites que tengan las mismas variables predictoras y definiciones usadas en el entrenamiento.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>tramites_nuevos <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">complejidad =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">2</span>, <span class="dv">4</span>),</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">carga_trabajo =</span> <span class="fu">c</span>(<span class="dv">90</span>, <span class="dv">35</span>, <span class="dv">75</span>),</span>
+<span id="cb43-4"><a href="#cb43-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">funcionarios =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">10</span>, <span class="dv">5</span>),</span>
+<span id="cb43-5"><a href="#cb43-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">digitalizacion =</span> <span class="fu">c</span>(<span class="dv">20</span>, <span class="dv">85</span>, <span class="dv">40</span>),</span>
+<span id="cb43-6"><a href="#cb43-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">documentos_incompletos =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>),</span>
+<span id="cb43-7"><a href="#cb43-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">capacitacion =</span> <span class="fu">c</span>(<span class="dv">5</span>, <span class="dv">30</span>, <span class="dv">10</span>)</span>
+<span id="cb43-8"><a href="#cb43-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb43-9"><a href="#cb43-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-10"><a href="#cb43-10" aria-hidden="true" tabindex="-1"></a>tramites_nuevos<span class="sc">$</span>probabilidad_retraso <span class="ot">&lt;-</span> <span class="fu">predict</span>(</span>
+<span id="cb43-11"><a href="#cb43-11" aria-hidden="true" tabindex="-1"></a>  modelo_train,</span>
+<span id="cb43-12"><a href="#cb43-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">newdata =</span> tramites_nuevos,</span>
+<span id="cb43-13"><a href="#cb43-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">type =</span> <span class="st">"response"</span></span>
+<span id="cb43-14"><a href="#cb43-14" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb43-15"><a href="#cb43-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-16"><a href="#cb43-16" aria-hidden="true" tabindex="-1"></a>tramites_nuevos<span class="sc">$</span>clasificacion <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(</span>
+<span id="cb43-17"><a href="#cb43-17" aria-hidden="true" tabindex="-1"></a>  tramites_nuevos<span class="sc">$</span>probabilidad_retraso <span class="sc">&gt;=</span> <span class="fl">0.50</span>,</span>
+<span id="cb43-18"><a href="#cb43-18" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Alerta de posible retraso"</span>,</span>
+<span id="cb43-19"><a href="#cb43-19" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Sin alerta según el umbral"</span></span>
+<span id="cb43-20"><a href="#cb43-20" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb43-21"><a href="#cb43-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb43-22"><a href="#cb43-22" aria-hidden="true" tabindex="-1"></a>tramites_nuevos</span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>  complejidad carga_trabajo funcionarios digitalizacion documentos_incompletos
+1           5            90            3             20                      1
+2           2            35           10             85                      0
+3           4            75            5             40                      1
+  capacitacion probabilidad_retraso              clasificacion
+1            5           0.85439838  Alerta de posible retraso
+2           30           0.02610315 Sin alerta según el umbral
+3           10           0.63346582  Alerta de posible retraso</code></pre>
+</div>
+</div>
+<p>Las alertas deben utilizarse para revisar expedientes y procesos, identificar necesidades de apoyo o distribuir cargas de trabajo. No deben convertirse automáticamente en decisiones que afecten derechos ciudadanos o responsabilidades individuales.</p>
+</section>
+</section>
+<section id="actividades-para-los-estudiantes" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> .Actividades para los estudiantes</h1>
+<section id="actividad-1.-comprensión-teórica" class="level2" data-number="6.1">
+<h2 data-number="6.1" class="anchored" data-anchor-id="actividad-1.-comprensión-teórica"><span class="header-section-number">6.1</span> .Actividad 1. Comprensión teórica</h2>
+<p>Responda:</p>
+<ol type="1">
+<li>¿Por qué la regresión logística binaria es apropiada cuando la variable dependiente tiene dos categorías?</li>
+<li>¿Qué diferencia existe entre probabilidad y momios (<em>odds</em>)?</li>
+<li>¿Qué representa el logit?</li>
+<li>¿Cómo se interpreta un OR mayor que 1? ¿Y uno menor que 1?</li>
+<li>¿Por qué no es correcto interpretar un OR como un cambio directo en puntos porcentuales de probabilidad?</li>
+</ol>
+</section>
+<section id="actividad-2.-interpretación-de-resultados" class="level2" data-number="6.2">
+<h2 data-number="6.2" class="anchored" data-anchor-id="actividad-2.-interpretación-de-resultados"><span class="header-section-number">6.2</span> .Actividad 2. Interpretación de resultados</h2>
+<p>Ejecute el modelo y responda con base en la tabla de coeficientes y de OR:</p>
+<ol type="1">
+<li>¿Qué variables tienen coeficientes positivos?</li>
+<li>¿Qué variables tienen coeficientes negativos?</li>
+<li>¿Cuáles coeficientes presentan evidencia estadística al nivel del 5 %?</li>
+<li>Interprete el OR de <code>documentos_incompletos</code>.</li>
+<li>Interprete el OR de <code>digitalizacion</code>, teniendo en cuenta que se mide en puntos porcentuales.</li>
+<li>¿Puede concluirse que una variable causa el retraso? Justifique.</li>
+</ol>
+</section>
+<section id="actividad-3.-cambio-del-umbral-de-clasificación" class="level2" data-number="6.3">
+<h2 data-number="6.3" class="anchored" data-anchor-id="actividad-3.-cambio-del-umbral-de-clasificación"><span class="header-section-number">6.3</span> .Actividad 3. Cambio del umbral de clasificación</h2>
+<p>Repita la clasificación con umbrales de 0.40 y 0.60.</p>
+<div class="cell" data-layout-align="center">
+<details class="code-fold">
+<summary>Ver código</summary>
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Completar por el estudiante:</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="co"># pred_040 &lt;- ifelse(prob_prueba &gt;= 0.40, 1, 0)</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="co"># pred_060 &lt;- ifelse(prob_prueba &gt;= 0.60, 1, 0)</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a><span class="co"># table(Observado = prueba$retraso, Predicho = pred_040)</span></span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a><span class="co"># table(Observado = prueba$retraso, Predicho = pred_060)</span></span></code><button title="Copiar al portapapeles" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+</div>
+<p>Responda:</p>
+<ol type="1">
+<li>¿Qué ocurre con la sensibilidad al disminuir el umbral?</li>
+<li>¿Qué ocurre con la cantidad de falsos positivos?</li>
+<li>¿Qué umbral recomendaría si la entidad desea detectar la mayor cantidad posible de retrasos? Explique los costos de esa decisión.</li>
+</ol>
+</section>
+<section id="actividad-4.-nuevo-problema-de-clasificación" class="level2" data-number="6.4">
+<h2 data-number="6.4" class="anchored" data-anchor-id="actividad-4.-nuevo-problema-de-clasificación"><span class="header-section-number">6.4</span> .Actividad 4. Nuevo problema de clasificación</h2>
+<p>Una secretaría municipal desea estimar si una solicitud ciudadana requerirá una revisión especializada (Sí/No).</p>
+<p>Defina:</p>
+<ul>
+<li>La variable dependiente binaria.</li>
+<li>Cinco variables explicativas.</li>
+<li>La unidad de análisis.</li>
+<li>La fuente institucional de los datos.</li>
+<li>Una posible consecuencia de los falsos positivos y otra de los falsos negativos.</li>
+<li>Una métrica prioritaria para evaluar el modelo.</li>
+</ul>
+<p>No utilice información personal real para el ejercicio.</p>
+</section>
+<section id="actividad-5.-proyecto-aplicado" class="level2" data-number="6.5">
+<h2 data-number="6.5" class="anchored" data-anchor-id="actividad-5.-proyecto-aplicado"><span class="header-section-number">6.5</span> .Actividad 5. Proyecto aplicado</h2>
+<p>En equipos, formulen un proyecto de regresión logística binaria para una entidad pública territorial. Pueden elegir un problema de atención ciudadana, gestión documental, educación, salud pública, movilidad o ejecución de programas sociales.</p>
+<p>El informe debe incluir:</p>
+<ol type="1">
+<li>Descripción del problema público y pregunta de investigación.</li>
+<li>Objetivo general.</li>
+<li>Variable dependiente y codificación 0/1.</li>
+<li>Al menos cinco variables explicativas y su justificación.</li>
+<li>Descripción de la fuente de datos y controles de calidad.</li>
+<li>Estimación del modelo en R.</li>
+<li>Interpretación de coeficientes y OR.</li>
+<li>Evaluación con matriz de confusión y al menos tres métricas.</li>
+<li>Riesgos de privacidad, sesgo y uso inadecuado.</li>
+<li>Recomendación sobre cómo apoyar la gestión pública con los resultados.</li>
+</ol>
+</section>
+</section>
+<section id="consideraciones-éticas-para-el-sector-público" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> .Consideraciones éticas para el sector público</h1>
+<p>La aplicación de modelos predictivos en instituciones públicas requiere especial cuidado:</p>
+<ul>
+<li><strong>Protección de datos:</strong> utilizar únicamente información necesaria y con fundamento legítimo para su tratamiento.</li>
+<li><strong>Equidad:</strong> examinar si los errores afectan de manera desproporcionada a determinados territorios o grupos.</li>
+<li><strong>Transparencia:</strong> documentar la finalidad, variables, limitaciones y criterios del modelo.</li>
+<li><strong>Supervisión humana:</strong> las alertas deben ser revisadas por personal competente.</li>
+<li><strong>No discriminación:</strong> evitar predictores que reproduzcan desigualdades injustificadas.</li>
+<li><strong>Trazabilidad:</strong> conservar documentación sobre versiones, datos, validaciones y decisiones.</li>
+<li><strong>Monitoreo:</strong> reevaluar el modelo cuando cambien los procedimientos o las características de los datos.</li>
+</ul>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Advertencia
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Una probabilidad estimada no constituye por sí sola una prueba de incumplimiento ni justifica negar un servicio, imponer una sanción o restringir un derecho. En este ejemplo, el modelo es una herramienta pedagógica de apoyo a la priorización y revisión administrativa.</p>
+</div>
+</div>
+</section>
+<section id="glosario" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> .Glosario</h1>
+<table class="table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Concepto</th>
+<th>Definición</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Regresión logística</td>
+<td>Modelo que estima la probabilidad de una respuesta categórica.</td>
+</tr>
+<tr class="even">
+<td>Variable dependiente</td>
+<td>Resultado que se desea explicar o predecir.</td>
+</tr>
+<tr class="odd">
+<td>Predictor</td>
+<td>Variable explicativa utilizada por el modelo.</td>
+</tr>
+<tr class="even">
+<td>Logit</td>
+<td>Logaritmo natural de los momios.</td>
+</tr>
+<tr class="odd">
+<td>Odds</td>
+<td>Razón entre la probabilidad del evento y la de no ocurrencia.</td>
+</tr>
+<tr class="even">
+<td>Odds ratio</td>
+<td>Exponencial de un coeficiente logístico; razón de momios.</td>
+</tr>
+<tr class="odd">
+<td>Umbral</td>
+<td>Valor de probabilidad utilizado para asignar una clase.</td>
+</tr>
+<tr class="even">
+<td>Sensibilidad</td>
+<td>Proporción de eventos reales identificados.</td>
+</tr>
+<tr class="odd">
+<td>Especificidad</td>
+<td>Proporción de no eventos correctamente identificados.</td>
+</tr>
+<tr class="even">
+<td>AUC</td>
+<td>Área bajo la curva ROC.</td>
+</tr>
+<tr class="odd">
+<td>Sobreajuste</td>
+<td>Ajuste excesivo a los datos de entrenamiento.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="bibliografía-y-recursos" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> .Bibliografía y recursos</h1>
+<ul>
+<li>James, G., Witten, D., Hastie, T. y Tibshirani, R. (2021). <em>An Introduction to Statistical Learning</em>. Springer. https://www.statlearning.com/</li>
+<li>Hosmer, D. W., Lemeshow, S. y Sturdivant, R. X. (2013). <em>Applied Logistic Regression</em>. Wiley.</li>
+<li>R Core Team. <em>R: A Language and Environment for Statistical Computing</em>. https://www.r-project.org/</li>
+<li>Documentación de <code>glm()</code>: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html</li>
+<li>Documentación de <code>pROC</code>: https://cran.r-project.org/package=pROC</li>
+<li>Video de apoyo 1: https://www.youtube.com/watch?v=qGpn_Ycw6T8</li>
+<li>Video de apoyo 2: https://www.youtube.com/watch?v=CfdtrmjSPxU</li>
+</ul>
+<p>Los videos se incluyen como recursos complementarios sugeridos. El contenido del documento se desarrolla de manera autónoma y no presupone una transcripción o verificación de esos materiales.</p>
+</section>
+<section id="conclusión" class="level1" data-number="10">
+<h1 data-number="10"><span class="header-section-number">10</span> .Conclusión</h1>
+<p>La regresión logística binaria permite estimar la probabilidad de ocurrencia de un evento y reconocer factores asociados con él. En la Administración Pública puede apoyar la identificación temprana de riesgos y la mejora de procesos, siempre que se utilicen datos adecuados, se evalúe el desempeño fuera de muestra y se mantenga la supervisión humana.</p>
+<p>La utilidad de un modelo no se mide solamente por sus indicadores estadísticos: también depende de que su uso sea transparente, proporcional, justo y coherente con los fines del servicio público.</p>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+window.document.addEventListener("DOMContentLoaded", function (event) {
+  const toggleBodyColorMode = (bsSheetEl) => {
+    const mode = bsSheetEl.getAttribute("data-mode");
+    const bodyEl = window.document.querySelector("body");
+    if (mode === "dark") {
+      bodyEl.classList.add("quarto-dark");
+      bodyEl.classList.remove("quarto-light");
+    } else {
+      bodyEl.classList.add("quarto-light");
+      bodyEl.classList.remove("quarto-dark");
+    }
+  }
+  const toggleBodyColorPrimary = () => {
+    const bsSheetEl = window.document.querySelector("link#quarto-bootstrap");
+    if (bsSheetEl) {
+      toggleBodyColorMode(bsSheetEl);
+    }
+  }
+  toggleBodyColorPrimary();  
+  const icon = "";
+  const anchorJS = new window.AnchorJS();
+  anchorJS.options = {
+    placement: 'right',
+    icon: icon
+  };
+  anchorJS.add('.anchored');
+  const isCodeAnnotation = (el) => {
+    for (const clz of el.classList) {
+      if (clz.startsWith('code-annotation-')) {                     
+        return true;
+      }
+    }
+    return false;
+  }
+  const clipboard = new window.ClipboardJS('.code-copy-button', {
+    text: function(trigger) {
+      const codeEl = trigger.previousElementSibling.cloneNode(true);
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+  });
+  clipboard.on('success', function(e) {
+    // button target
+    const button = e.trigger;
+    // don't keep focus
+    button.blur();
+    // flash "checked"
+    button.classList.add('code-copy-button-checked');
+    var currentTitle = button.getAttribute("title");
+    button.setAttribute("title", "Copiado");
+    let tooltip;
+    if (window.bootstrap) {
+      button.setAttribute("data-bs-toggle", "tooltip");
+      button.setAttribute("data-bs-placement", "left");
+      button.setAttribute("data-bs-title", "Copiado");
+      tooltip = new bootstrap.Tooltip(button, 
+        { trigger: "manual", 
+          customClass: "code-copy-button-tooltip",
+          offset: [0, -8]});
+      tooltip.show();    
+    }
+    setTimeout(function() {
+      if (tooltip) {
+        tooltip.hide();
+        button.removeAttribute("data-bs-title");
+        button.removeAttribute("data-bs-toggle");
+        button.removeAttribute("data-bs-placement");
+      }
+      button.setAttribute("title", currentTitle);
+      button.classList.remove('code-copy-button-checked');
+    }, 1000);
+    // clear code selection
+    e.clearSelection();
+  });
+    var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+    var mailtoRegex = new RegExp(/^mailto:/);
+      var filterRegex = new RegExp('/' + window.location.host + '/');
+    var isInternal = (href) => {
+        return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+    }
+    // Inspect non-navigation links and adorn them if external
+ 	var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool)');
+    for (var i=0; i<links.length; i++) {
+      const link = links[i];
+      if (!isInternal(link.href)) {
+        // undo the damage that might have been done by quarto-nav.js in the case of
+        // links that we want to consider external
+        if (link.dataset.originalHref !== undefined) {
+          link.href = link.dataset.originalHref;
+        }
+          // target, if specified
+          link.setAttribute("target", "_blank");
+          if (link.getAttribute("rel") === null) {
+            link.setAttribute("rel", "noopener");
+          }
+      }
+    }
+  function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+    const config = {
+      allowHTML: true,
+      maxWidth: 500,
+      delay: 100,
+      arrow: false,
+      appendTo: function(el) {
+          return el.parentElement;
+      },
+      interactive: true,
+      interactiveBorder: 10,
+      theme: 'quarto',
+      placement: 'bottom-start',
+    };
+    if (contentFn) {
+      config.content = contentFn;
+    }
+    if (onTriggerFn) {
+      config.onTrigger = onTriggerFn;
+    }
+    if (onUntriggerFn) {
+      config.onUntrigger = onUntriggerFn;
+    }
+    window.tippy(el, config); 
+  }
+  const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+  for (var i=0; i<noterefs.length; i++) {
+    const ref = noterefs[i];
+    tippyHover(ref, function() {
+      // use id or data attribute instead here
+      let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+      try { href = new URL(href).hash; } catch {}
+      const id = href.replace(/^#\/?/, "");
+      const note = window.document.getElementById(id);
+      if (note) {
+        return note.innerHTML;
+      } else {
+        return "";
+      }
+    });
+  }
+  const xrefs = window.document.querySelectorAll('a.quarto-xref');
+  const processXRef = (id, note) => {
+    // Strip column container classes
+    const stripColumnClz = (el) => {
+      el.classList.remove("page-full", "page-columns");
+      if (el.children) {
+        for (const child of el.children) {
+          stripColumnClz(child);
+        }
+      }
+    }
+    stripColumnClz(note)
+    if (id === null || id.startsWith('sec-')) {
+      // Special case sections, only their first couple elements
+      const container = document.createElement("div");
+      if (note.children && note.children.length > 2) {
+        container.appendChild(note.children[0].cloneNode(true));
+        for (let i = 1; i < note.children.length; i++) {
+          const child = note.children[i];
+          if (child.tagName === "P" && child.innerText === "") {
+            continue;
+          } else {
+            container.appendChild(child.cloneNode(true));
+            break;
+          }
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(container);
+        }
+        return container.innerHTML
+      } else {
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        return note.innerHTML;
+      }
+    } else {
+      // Remove any anchor links if they are present
+      const anchorLink = note.querySelector('a.anchorjs-link');
+      if (anchorLink) {
+        anchorLink.remove();
+      }
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(note);
+      }
+      // TODO in 1.5, we should make sure this works without a callout special case
+      if (note.classList.contains("callout")) {
+        return note.outerHTML;
+      } else {
+        return note.innerHTML;
+      }
+    }
+  }
+  for (var i=0; i<xrefs.length; i++) {
+    const xref = xrefs[i];
+    tippyHover(xref, undefined, function(instance) {
+      instance.disable();
+      let url = xref.getAttribute('href');
+      let hash = undefined; 
+      if (url.startsWith('#')) {
+        hash = url;
+      } else {
+        try { hash = new URL(url).hash; } catch {}
+      }
+      if (hash) {
+        const id = hash.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note !== null) {
+          try {
+            const html = processXRef(id, note.cloneNode(true));
+            instance.setContent(html);
+          } finally {
+            instance.enable();
+            instance.show();
+          }
+        } else {
+          // See if we can fetch this
+          fetch(url.split('#')[0])
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.getElementById(id);
+            if (note !== null) {
+              const html = processXRef(id, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      } else {
+        // See if we can fetch a full url (with no hash to target)
+        // This is a special case and we should probably do some content thinning / targeting
+        fetch(url)
+        .then(res => res.text())
+        .then(html => {
+          const parser = new DOMParser();
+          const htmlDoc = parser.parseFromString(html, "text/html");
+          const note = htmlDoc.querySelector('main.content');
+          if (note !== null) {
+            // This should only happen for chapter cross references
+            // (since there is no id in the URL)
+            // remove the first header
+            if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+              note.children[0].remove();
+            }
+            const html = processXRef(null, note);
+            instance.setContent(html);
+          } 
+        }).finally(() => {
+          instance.enable();
+          instance.show();
+        });
+      }
+    }, function(instance) {
+    });
+  }
+      let selectedAnnoteEl;
+      const selectorForAnnotation = ( cell, annotation) => {
+        let cellAttr = 'data-code-cell="' + cell + '"';
+        let lineAttr = 'data-code-annotation="' +  annotation + '"';
+        const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+        return selector;
+      }
+      const selectCodeLines = (annoteEl) => {
+        const doc = window.document;
+        const targetCell = annoteEl.getAttribute("data-target-cell");
+        const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+        const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+        const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+        const lineIds = lines.map((line) => {
+          return targetCell + "-" + line;
+        })
+        let top = null;
+        let height = null;
+        let parent = null;
+        if (lineIds.length > 0) {
+            //compute the position of the single el (top and bottom and make a div)
+            const el = window.document.getElementById(lineIds[0]);
+            top = el.offsetTop;
+            height = el.offsetHeight;
+            parent = el.parentElement.parentElement;
+          if (lineIds.length > 1) {
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+            height = bottom - top;
+          }
+          if (top !== null && height !== null && parent !== null) {
+            // cook up a div (if necessary) and position it 
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            div.style.top = top - 2 + "px";
+            div.style.height = height + 4 + "px";
+            div.style.left = 0;
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            gutterDiv.style.top = top - 2 + "px";
+            gutterDiv.style.height = height + 4 + "px";
+          }
+          selectedAnnoteEl = annoteEl;
+        }
+      };
+      const unselectCodeLines = () => {
+        const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+        elementsIds.forEach((elId) => {
+          const div = window.document.getElementById(elId);
+          if (div) {
+            div.remove();
+          }
+        });
+        selectedAnnoteEl = undefined;
+      };
+        // Handle positioning of the toggle
+    window.addEventListener(
+      "resize",
+      throttle(() => {
+        elRect = undefined;
+        if (selectedAnnoteEl) {
+          selectCodeLines(selectedAnnoteEl);
+        }
+      }, 10)
+    );
+    function throttle(fn, ms) {
+    let throttle = false;
+    let timer;
+      return (...args) => {
+        if(!throttle) { // first call gets through
+            fn.apply(this, args);
+            throttle = true;
+        } else { // all the others get throttled
+            if(timer) clearTimeout(timer); // cancel #2
+            timer = setTimeout(() => {
+              fn.apply(this, args);
+              timer = throttle = false;
+            }, ms);
+        }
+      };
+    }
+      // Attach click handler to the DT
+      const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+      for (const annoteDlNode of annoteDls) {
+        annoteDlNode.addEventListener('click', (event) => {
+          const clickedEl = event.target;
+          if (clickedEl !== selectedAnnoteEl) {
+            unselectCodeLines();
+            const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+            if (activeEl) {
+              activeEl.classList.remove('code-annotation-active');
+            }
+            selectCodeLines(clickedEl);
+            clickedEl.classList.add('code-annotation-active');
+          } else {
+            // Unselect the line
+            unselectCodeLines();
+            clickedEl.classList.remove('code-annotation-active');
+          }
+        });
+      }
+  const findCites = (el) => {
+    const parentEl = el.parentElement;
+    if (parentEl) {
+      const cites = parentEl.dataset.cites;
+      if (cites) {
+        return {
+          el,
+          cites: cites.split(' ')
+        };
+      } else {
+        return findCites(el.parentElement)
+      }
+    } else {
+      return undefined;
+    }
+  };
+  var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+  for (var i=0; i<bibliorefs.length; i++) {
+    const ref = bibliorefs[i];
+    const citeInfo = findCites(ref);
+    if (citeInfo) {
+      tippyHover(citeInfo.el, function() {
+        var popup = window.document.createElement('div');
+        citeInfo.cites.forEach(function(cite) {
+          var citeDiv = window.document.createElement('div');
+          citeDiv.classList.add('hanging-indent');
+          citeDiv.classList.add('csl-entry');
+          var biblioDiv = window.document.getElementById('ref-' + cite);
+          if (biblioDiv) {
+            citeDiv.innerHTML = biblioDiv.innerHTML;
+          }
+          popup.appendChild(citeDiv);
+        });
+        return popup.innerHTML;
+      });
+    }
+  }
+});
+</script>
+</div> <!-- /content -->
+
+
+
+
+<script src="index_files/libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

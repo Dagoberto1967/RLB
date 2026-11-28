@@ -1,0 +1,717 @@
+---
+title: "Regresión logística binaria con R"
+subtitle: "Material didáctico"
+author: 
+  - name: Dagoberto Salgado Horta
+    affiliation: "Escuela Superior de Administración Pública"
+    affiliation-url: "https://www.esap.edu.co/"
+date: today
+lang: es
+title-block-banner: "#98b6ed"
+
+format:
+  html:
+    page-layout: full
+    fontsize: 14pt
+    toc: true
+    toc-depth: 3
+    toc-location: right
+    number-sections: true
+    code-fold: true
+    code-summary: "Ver código"
+    theme: dark
+    highlight-style: monokai
+    html-math-method: katex
+    smooth-scroll: true
+    link-external-newwindow: true
+    code-overflow: scroll
+    editor: visual
+
+knitr:
+  opts_chunk:
+    message: false
+    warning: false
+    fig.align: center
+    fig.width: 6
+    fig.height: 6
+    out.width: "70%"
+---
+
+```{=html}
+<div style="position:absolute; top:10px; right:10px;">
+<img src="Logo_Esap.png" width="160">
+</div>
+```
+
+```{=html}
+<style>
+body{
+  background-color:#f7f6ed;
+  font-size:130%;
+  text-align:justify;
+}
+</style>
+```
+
+# .Cargar paquetes
+
+```{r}
+ipak <- function(pkg){
+
+  options(repos = c(CRAN="https://cloud.r-project.org"))
+
+  new.pkg <- pkg[!(pkg %in% rownames(installed.packages()))]
+
+  if(length(new.pkg)) install.packages(new.pkg, dependencies = TRUE)
+
+  invisible(lapply(pkg, function(p)
+    suppressPackageStartupMessages(library(p, character.only = TRUE))
+  ))
+}
+
+packages <- c("tidyverse","kableExtra","readxl")
+
+ipak(packages)
+```
+
+# .Introducción
+
+La regresión logística binaria es una técnica de aprendizaje supervisado utilizada cuando la variable que se desea explicar o predecir tiene dos categorías. En la Administración Pública puede aplicarse, por ejemplo, para estimar la probabilidad de que un trámite se retrase, que una solicitud requiera revisión adicional o que un ciudadano vuelva a presentar una petición.
+
+En este módulo se desarrolla un ejemplo completo en R para estimar la probabilidad de retraso de un trámite administrativo. Se utilizarán datos simulados con fines pedagógicos; no representan información de una entidad real.
+
+## Resultados de aprendizaje
+
+Al finalizar, el estudiante podrá:
+
+1.  Explicar los fundamentos de la regresión logística binaria.
+2.  Identificar la variable dependiente y las variables explicativas.
+3.  Interpretar probabilidades, coeficientes y razones de momios (*odds ratios*).
+4.  Estimar un modelo logístico binario en R.
+5.  Evaluar la capacidad de clasificación mediante matriz de confusión y métricas.
+6.  Reconocer las limitaciones y consideraciones éticas de su uso en el sector público.
+
+# .Fundamentos teóricos
+
+## .¿Qué es la regresión logística binaria?
+
+La regresión logística binaria es un modelo estadístico que estima la probabilidad de ocurrencia de un evento cuando la variable dependiente tiene dos posibles resultados. Se suele codificar el evento de interés como $Y=1$ y la ausencia del evento como $Y=0$.
+
+Ejemplo:
+
+- $Y=1$: el trámite presenta retraso.
+- $Y=0$: el trámite no presenta retraso.
+
+A diferencia de la regresión lineal, la regresión logística no predice directamente cualquier valor numérico. Estima una probabilidad comprendida entre 0 y 1:
+
+$$
+0 \leq P(Y=1\mid X) \leq 1
+$$
+
+## ,Función logística
+
+La probabilidad de que ocurra el evento se expresa como:
+
+$$
+P(Y=1\mid X)=
+\frac{1}{1+\exp[-(\beta_0+\beta_1X_1+\cdots+\beta_kX_k)]}
+$$
+
+Donde:
+
+- $P(Y=1\mid X)$: probabilidad estimada de que ocurra el evento.
+- $\beta_0$: intercepto.
+- $\beta_j$: coeficiente asociado al predictor $X_j$.
+- $X_j$: variables explicativas.
+- $\exp(\cdot)$: función exponencial.
+
+La expresión lineal:
+
+$$
+Z=\beta_0+\beta_1X_1+\cdots+\beta_kX_k
+$$
+
+se transforma mediante la función logística para obtener una probabilidad entre cero y uno.
+
+## .Odds y logit
+
+Las *odds* o momios son la razón entre la probabilidad de que ocurra el evento y la probabilidad de que no ocurra:
+
+$$
+\text{Odds}=\frac{p}{1-p}
+$$
+
+El logit es el logaritmo natural de los momios:
+
+$$
+\log\left(\frac{p}{1-p}\right)
+=\beta_0+\beta_1X_1+\cdots+\beta_kX_k
+$$
+
+La regresión logística modela linealmente el logaritmo de los momios, no la probabilidad directamente.
+
+## .Interpretación de los coeficientes
+
+Un coeficiente $\beta_j$ representa el cambio en el logaritmo de los momios del evento por un aumento de una unidad en $X_j$, manteniendo constantes los demás predictores.
+
+Para facilitar la interpretación se calcula la razón de momios:
+
+$$
+OR_j=\exp(\beta_j)
+$$
+
+- Si $OR>1$, aumentan los momios del evento.
+- Si $OR<1$, disminuyen los momios del evento.
+- Si $OR=1$, no hay cambio en los momios.
+
+**Importante:** un aumento del 20 % en los momios no equivale a un aumento de 20 puntos porcentuales en la probabilidad.
+
+## .Prueba de significancia de los coeficientes
+
+En la salida de `summary(glm())`, R presenta pruebas de Wald para los coeficientes. Una hipótesis habitual es:
+
+$$
+H_0:\beta_j=0
+\qquad\text{frente a}\qquad
+H_1:\beta_j\neq 0
+$$
+
+Un valor p pequeño aporta evidencia contra la hipótesis nula, bajo los supuestos del modelo. La significancia estadística no demuestra causalidad ni garantiza utilidad predictiva.
+
+## .Supuestos y aspectos que deben revisarse
+
+La regresión logística binaria no exige que la variable dependiente ni los predictores tengan distribución normal. Sin embargo, es necesario revisar:
+
+1.  **Respuesta binaria:** la variable dependiente debe tener dos categorías.
+2.  **Independencia:** las observaciones deben ser independientes, o se debe modelar adecuadamente su dependencia.
+3.  **Ausencia de multicolinealidad severa:** los predictores no deben presentar relaciones lineales excesivas entre sí.
+4.  **Linealidad en el logit:** para predictores continuos, la relación con el logit debe ser razonablemente lineal, salvo que se incorporen transformaciones o términos no lineales.
+5.  **Cantidad suficiente de información:** debe haber observaciones y eventos suficientes para estimar los parámetros con estabilidad.
+6.  **Ausencia de separación completa o cuasicompleta:** ciertas combinaciones de predictores no deben predecir perfectamente las categorías.
+
+La calidad de los datos, los valores faltantes, los registros duplicados y la definición correcta del evento también deben revisarse.
+
+# .Aplicación en la Administración Pública
+
+## .Problema de investigación
+
+Una alcaldía desea identificar factores asociados con el retraso de los trámites administrativos y construir un modelo que estime la probabilidad de retraso de nuevos trámites. La información podría apoyar la revisión de cargas de trabajo y la identificación de cuellos de botella.
+
+La pregunta orientadora es:
+
+**¿Qué características de la gestión de un trámite están asociadas con una mayor probabilidad de que este se retrase?**
+
+## .Definición de variables
+
+| Variable | Descripción | Tipo |
+|------------------------|------------------------|------------------------|
+| `retraso` | 1 = Sí; 0 = No | Dependiente binaria |
+| `complejidad` | Nivel de complejidad, de 1 a 5 | Explicativa ordinal |
+| `carga_trabajo` | Índice de carga de trabajo, de 10 a 100 | Explicativa numérica |
+| `funcionarios` | Número de funcionarios disponibles | Explicativa numérica |
+| `digitalizacion` | Porcentaje de digitalización, de 0 a 100 | Explicativa numérica |
+| `documentos_incompletos` | 1 = Sí; 0 = No | Explicativa binaria |
+| `capacitacion` | Horas de capacitación del equipo | Explicativa numérica |
+
+# .Desarrollo del ejemplo completo en R
+
+## .Instalación y carga de paquetes
+
+```{r}
+# Ejecutar una sola vez si no están instalados
+# install.packages("dplyr")
+# install.packages("ggplot2")
+# install.packages("car")
+# install.packages("ResourceSelection")
+# install.packages("pROC")
+
+library(dplyr)
+library(ggplot2)
+```
+
+Los paquetes `car`, `ResourceSelection` y `pROC` se utilizarán en secciones posteriores. Si se desea ejecutar todo el documento, instálelos y cárguelos:
+
+```{r}
+# install.packages(c("car", "ResourceSelection", "pROC"))
+library(car)
+library(ResourceSelection)
+library(pROC)
+```
+
+## .Construcción de una base simulada
+
+Se simularán 1.200 trámites. La probabilidad de retraso se construye de modo que aumente con la complejidad, la carga de trabajo y la documentación incompleta, y disminuya con la disponibilidad de funcionarios, la digitalización y la capacitación.
+
+```{r}
+set.seed(2026)
+
+n <- 1200
+
+datos <- data.frame(
+  complejidad = sample(1:5, n, replace = TRUE),
+  carga_trabajo = round(runif(n, 10, 100), 1),
+  funcionarios = sample(2:15, n, replace = TRUE),
+  digitalizacion = round(runif(n, 0, 100), 1),
+  documentos_incompletos = rbinom(n, 1, 0.25),
+  capacitacion = round(runif(n, 0, 40), 1)
+)
+
+# Predictor lineal utilizado para generar la respuesta simulada
+eta <- -2.3 +
+  0.38 * datos$complejidad +
+  0.025 * datos$carga_trabajo -
+  0.10 * datos$funcionarios -
+  0.018 * datos$digitalizacion +
+  0.95 * datos$documentos_incompletos -
+  0.025 * datos$capacitacion
+
+# Transformación logística
+p_retraso <- 1 / (1 + exp(-eta))
+
+# Variable dependiente binaria
+datos$retraso <- rbinom(n, size = 1, prob = p_retraso)
+
+# Etiquetas para facilitar la lectura
+datos$retraso_factor <- factor(
+  datos$retraso,
+  levels = c(0, 1),
+  labels = c("No", "Si")
+)
+
+head(datos)
+```
+
+## .Exploración de los datos
+
+```{r}
+str(datos)
+summary(datos)
+
+# Frecuencia y porcentaje de trámites retrasados
+table(datos$retraso_factor)
+round(prop.table(table(datos$retraso_factor)) * 100, 2)
+```
+
+```{r}
+ggplot(datos, aes(x = retraso_factor, fill = retraso_factor)) +
+  geom_bar() +
+  labs(
+    title = "Trámites según presencia de retraso",
+    x = "Estado del trámite",
+    y = "Frecuencia",
+    fill = "Retraso"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+
+La exploración permite verificar que existen trámites en las dos categorías y conocer la frecuencia relativa del evento. En bases reales también deben revisarse faltantes, duplicados, rangos imposibles y consistencia de las fechas.
+
+## .Estimación del modelo logístico
+
+Se utiliza `glm()` con la familia `binomial` y enlace logit. La respuesta `retraso` está codificada como 0 y 1.
+
+```{r}
+modelo <- glm(
+  retraso ~ complejidad + carga_trabajo + funcionarios +
+    digitalizacion + documentos_incompletos + capacitacion,
+  data = datos,
+  family = binomial(link = "logit")
+)
+
+summary(modelo)
+```
+
+La salida presenta:
+
+- **Estimate:** coeficiente estimado.
+- **Std. Error:** error estándar.
+- **z value:** estadístico de Wald.
+- **Pr(\>\|z\|):** valor p asociado a la prueba del coeficiente.
+
+Un coeficiente positivo se asocia con mayores log-odds de retraso; uno negativo, con menores log-odds, manteniendo constantes las demás variables.
+
+## .Interpretación mediante odds ratios
+
+```{r}
+# Odds ratios
+OR <- exp(coef(modelo))
+OR
+```
+
+También se pueden calcular intervalos de confianza del 95 %:
+
+```{r}
+IC_OR <- exp(confint(modelo))
+
+tabla_OR <- data.frame(
+  Variable = names(coef(modelo)),
+  Coeficiente = coef(modelo),
+  OR = exp(coef(modelo)),
+  LI_95 = IC_OR[, 1],
+  LS_95 = IC_OR[, 2],
+  Valor_p = summary(modelo)$coefficients[, 4],
+  row.names = NULL
+)
+
+tabla_OR
+```
+
+**Guía para interpretar:**
+
+- Si el OR de `complejidad` es mayor que 1, un aumento de una unidad en complejidad se asocia con mayores momios de retraso, manteniendo constantes los demás predictores.
+- Si el OR de `digitalizacion` es menor que 1, un aumento de una unidad en el porcentaje de digitalización se asocia con menores momios de retraso.
+- Para `documentos_incompletos`, el OR compara los momios de retraso entre trámites con documentación incompleta y trámites sin esa condición.
+
+Los resultados numéricos deben leerse directamente de la tabla producida al ejecutar el documento.
+
+## .Probabilidades estimadas
+
+Se calculan probabilidades para las observaciones:
+
+```{r}
+datos$probabilidad <- predict(
+  modelo,
+  newdata = datos,
+  type = "response"
+)
+
+head(datos[, c("retraso", "probabilidad")])
+```
+
+Visualizamos la distribución de las probabilidades estimadas:
+
+```{r}
+ggplot(datos, aes(x = probabilidad, fill = retraso_factor)) +
+  geom_histogram(bins = 25, alpha = 0.65, position = "identity") +
+  labs(
+    title = "Probabilidades estimadas de retraso",
+    x = "Probabilidad estimada",
+    y = "Frecuencia",
+    fill = "Retraso observado"
+  ) +
+  theme_minimal()
+```
+
+## .Clasificación usando un umbral de 0.50
+
+La probabilidad estimada se convierte en una categoría. Si es igual o superior a 0.50, se clasifica como retraso; en caso contrario, como no retraso.
+
+```{r}
+umbral <- 0.50
+
+datos$prediccion <- ifelse(
+  datos$probabilidad >= umbral,
+  1,
+  0
+)
+
+table(
+  Observado = datos$retraso,
+  Predicho = datos$prediccion
+)
+```
+
+Este ejemplo muestra la clasificación sobre los datos usados para estimar el modelo y sirve para explicar el procedimiento. No debe presentarse como una evaluación imparcial del rendimiento, porque el modelo ya utilizó esos datos para entrenarse. La evaluación válida se realiza en datos reservados, como se explica a continuación.
+
+## .Separación entre entrenamiento y prueba
+
+Se separan los datos para evaluar el modelo en observaciones que no participaron en su estimación. Se mantiene aproximadamente la proporción de las dos categorías en ambos conjuntos.
+
+```{r}
+set.seed(123)
+
+indices_entrenamiento <- unlist(
+  lapply(split(seq_len(nrow(datos)), datos$retraso), function(ind) {
+    sample(ind, size = floor(0.70 * length(ind)))
+  })
+)
+
+entrenamiento <- datos[indices_entrenamiento, ]
+prueba <- datos[-indices_entrenamiento, ]
+
+prop.table(table(entrenamiento$retraso))
+prop.table(table(prueba$retraso))
+```
+
+Se vuelve a estimar el modelo usando únicamente el conjunto de entrenamiento:
+
+```{r}
+modelo_train <- glm(
+  retraso ~ complejidad + carga_trabajo + funcionarios +
+    digitalizacion + documentos_incompletos + capacitacion,
+  data = entrenamiento,
+  family = binomial(link = "logit")
+)
+
+summary(modelo_train)
+```
+
+## .Predicción y matriz de confusión en prueba
+
+```{r}
+prob_prueba <- predict(
+  modelo_train,
+  newdata = prueba,
+  type = "response"
+)
+
+pred_prueba <- ifelse(prob_prueba >= 0.50, 1, 0)
+
+matriz <- table(
+  Observado = prueba$retraso,
+  Predicho = pred_prueba
+)
+
+matriz
+```
+
+La matriz contiene:
+
+- Verdaderos positivos (VP): retrasos correctamente identificados.
+- Verdaderos negativos (VN): trámites sin retraso correctamente identificados.
+- Falsos positivos (FP): trámites señalados como retrasados que no se retrasaron.
+- Falsos negativos (FN): retrasos que el modelo no identificó.
+
+## .Métricas de evaluación
+
+```{r}
+VP <- matriz["1", "1"]
+VN <- matriz["0", "0"]
+FP <- matriz["0", "1"]
+FN <- matriz["1", "0"]
+
+exactitud <- (VP + VN) / sum(matriz)
+precision <- ifelse(VP + FP == 0, NA, VP / (VP + FP))
+sensibilidad <- ifelse(VP + FN == 0, NA, VP / (VP + FN))
+especificidad <- ifelse(VN + FP == 0, NA, VN / (VN + FP))
+f1 <- ifelse(
+  is.na(precision) || is.na(sensibilidad) ||
+    precision + sensibilidad == 0,
+  NA,
+  2 * precision * sensibilidad / (precision + sensibilidad)
+)
+
+metricas <- data.frame(
+  Indicador = c(
+    "Exactitud", "Precisión", "Sensibilidad",
+    "Especificidad", "F1"
+  ),
+  Valor = round(c(
+    exactitud, precision, sensibilidad, especificidad, f1
+  ), 3)
+)
+
+metricas
+```
+
+Interpretación:
+
+- **Exactitud:** proporción de clasificaciones correctas.
+- **Precisión:** proporción de alertas de retraso que realmente fueron retrasos.
+- **Sensibilidad:** proporción de retrasos reales detectados.
+- **Especificidad:** proporción de trámites sin retraso correctamente reconocidos.
+- **F1:** resumen que combina precisión y sensibilidad.
+
+En una entidad pública puede ser importante reducir los falsos negativos para no dejar sin atención trámites que efectivamente están en riesgo. Sin embargo, demasiados falsos positivos pueden saturar la capacidad de revisión. La selección del umbral debe responder a estas consecuencias y no únicamente a una regla automática.
+
+## .Curva ROC y AUC
+
+La curva ROC permite examinar el equilibrio entre sensibilidad y tasa de falsos positivos para diferentes umbrales. El AUC resume la capacidad de discriminación del modelo: cuanto más se aproxima a 1, mejor separa las dos clases; un valor cercano a 0.5 indica discriminación similar al azar.
+
+```{r}
+roc_modelo <- roc(
+  response = prueba$retraso,
+  predictor = prob_prueba,
+  quiet = TRUE
+)
+
+plot(
+  roc_modelo,
+  col = "blue",
+  main = "Curva ROC - Regresión logística binaria"
+)
+
+auc(roc_modelo)
+```
+
+El AUC no mide calibración ni demuestra que las probabilidades sean correctas para cada grupo. Debe analizarse junto con otras métricas y con el contexto de aplicación.
+
+## .Diagnóstico de multicolinealidad
+
+El factor de inflación de la varianza (VIF) permite identificar relaciones lineales elevadas entre predictores. En modelos logísticos se usa como diagnóstico orientativo.
+
+```{r}
+car::vif(modelo_train)
+```
+
+Valores altos pueden indicar que algunos predictores contienen información redundante y que los coeficientes pueden estimarse con menor estabilidad. No existe un único punto de corte que resuelva todos los casos; se debe considerar el contexto y la estructura de los datos.
+
+## .Evaluación de ajuste: prueba de Hosmer-Lemeshow
+
+La prueba de Hosmer-Lemeshow compara frecuencias observadas y esperadas en grupos de riesgo. Su resultado debe interpretarse con cautela, pues depende del tamaño de muestra y de la agrupación.
+
+```{r}
+ResourceSelection::hoslem.test(
+  x = prueba$retraso,
+  y = prob_prueba,
+  g = 10
+)
+```
+
+La hipótesis nula de esta prueba plantea que no hay evidencia de falta de ajuste según la comparación agrupada. Un valor p pequeño puede indicar diferencias entre frecuencias observadas y esperadas. No rechazar la hipótesis nula no demuestra que el modelo sea perfecto.
+
+## .Predicción de trámites nuevos
+
+El modelo puede estimar probabilidades para nuevos trámites que tengan las mismas variables predictoras y definiciones usadas en el entrenamiento.
+
+```{r}
+tramites_nuevos <- data.frame(
+  complejidad = c(5, 2, 4),
+  carga_trabajo = c(90, 35, 75),
+  funcionarios = c(3, 10, 5),
+  digitalizacion = c(20, 85, 40),
+  documentos_incompletos = c(1, 0, 1),
+  capacitacion = c(5, 30, 10)
+)
+
+tramites_nuevos$probabilidad_retraso <- predict(
+  modelo_train,
+  newdata = tramites_nuevos,
+  type = "response"
+)
+
+tramites_nuevos$clasificacion <- ifelse(
+  tramites_nuevos$probabilidad_retraso >= 0.50,
+  "Alerta de posible retraso",
+  "Sin alerta según el umbral"
+)
+
+tramites_nuevos
+```
+
+Las alertas deben utilizarse para revisar expedientes y procesos, identificar necesidades de apoyo o distribuir cargas de trabajo. No deben convertirse automáticamente en decisiones que afecten derechos ciudadanos o responsabilidades individuales.
+
+# .Actividades para los estudiantes
+
+## .Actividad 1. Comprensión teórica
+
+Responda:
+
+1.  ¿Por qué la regresión logística binaria es apropiada cuando la variable dependiente tiene dos categorías?
+2.  ¿Qué diferencia existe entre probabilidad y momios (*odds*)?
+3.  ¿Qué representa el logit?
+4.  ¿Cómo se interpreta un OR mayor que 1? ¿Y uno menor que 1?
+5.  ¿Por qué no es correcto interpretar un OR como un cambio directo en puntos porcentuales de probabilidad?
+
+## .Actividad 2. Interpretación de resultados
+
+Ejecute el modelo y responda con base en la tabla de coeficientes y de OR:
+
+1.  ¿Qué variables tienen coeficientes positivos?
+2.  ¿Qué variables tienen coeficientes negativos?
+3.  ¿Cuáles coeficientes presentan evidencia estadística al nivel del 5 %?
+4.  Interprete el OR de `documentos_incompletos`.
+5.  Interprete el OR de `digitalizacion`, teniendo en cuenta que se mide en puntos porcentuales.
+6.  ¿Puede concluirse que una variable causa el retraso? Justifique.
+
+## .Actividad 3. Cambio del umbral de clasificación
+
+Repita la clasificación con umbrales de 0.40 y 0.60.
+
+```{r}
+# Completar por el estudiante:
+# pred_040 <- ifelse(prob_prueba >= 0.40, 1, 0)
+# pred_060 <- ifelse(prob_prueba >= 0.60, 1, 0)
+#
+# table(Observado = prueba$retraso, Predicho = pred_040)
+# table(Observado = prueba$retraso, Predicho = pred_060)
+```
+
+Responda:
+
+1.  ¿Qué ocurre con la sensibilidad al disminuir el umbral?
+2.  ¿Qué ocurre con la cantidad de falsos positivos?
+3.  ¿Qué umbral recomendaría si la entidad desea detectar la mayor cantidad posible de retrasos? Explique los costos de esa decisión.
+
+## .Actividad 4. Nuevo problema de clasificación
+
+Una secretaría municipal desea estimar si una solicitud ciudadana requerirá una revisión especializada (Sí/No).
+
+Defina:
+
+- La variable dependiente binaria.
+- Cinco variables explicativas.
+- La unidad de análisis.
+- La fuente institucional de los datos.
+- Una posible consecuencia de los falsos positivos y otra de los falsos negativos.
+- Una métrica prioritaria para evaluar el modelo.
+
+No utilice información personal real para el ejercicio.
+
+## .Actividad 5. Proyecto aplicado
+
+En equipos, formulen un proyecto de regresión logística binaria para una entidad pública territorial. Pueden elegir un problema de atención ciudadana, gestión documental, educación, salud pública, movilidad o ejecución de programas sociales.
+
+El informe debe incluir:
+
+1.  Descripción del problema público y pregunta de investigación.
+2.  Objetivo general.
+3.  Variable dependiente y codificación 0/1.
+4.  Al menos cinco variables explicativas y su justificación.
+5.  Descripción de la fuente de datos y controles de calidad.
+6.  Estimación del modelo en R.
+7.  Interpretación de coeficientes y OR.
+8.  Evaluación con matriz de confusión y al menos tres métricas.
+9.  Riesgos de privacidad, sesgo y uso inadecuado.
+10. Recomendación sobre cómo apoyar la gestión pública con los resultados.
+
+# .Consideraciones éticas para el sector público
+
+La aplicación de modelos predictivos en instituciones públicas requiere especial cuidado:
+
+- **Protección de datos:** utilizar únicamente información necesaria y con fundamento legítimo para su tratamiento.
+- **Equidad:** examinar si los errores afectan de manera desproporcionada a determinados territorios o grupos.
+- **Transparencia:** documentar la finalidad, variables, limitaciones y criterios del modelo.
+- **Supervisión humana:** las alertas deben ser revisadas por personal competente.
+- **No discriminación:** evitar predictores que reproduzcan desigualdades injustificadas.
+- **Trazabilidad:** conservar documentación sobre versiones, datos, validaciones y decisiones.
+- **Monitoreo:** reevaluar el modelo cuando cambien los procedimientos o las características de los datos.
+
+::: callout-warning
+Una probabilidad estimada no constituye por sí sola una prueba de incumplimiento ni justifica negar un servicio, imponer una sanción o restringir un derecho. En este ejemplo, el modelo es una herramienta pedagógica de apoyo a la priorización y revisión administrativa.
+:::
+
+# .Glosario
+
+| Concepto | Definición |
+|------------------------------------|------------------------------------|
+| Regresión logística | Modelo que estima la probabilidad de una respuesta categórica. |
+| Variable dependiente | Resultado que se desea explicar o predecir. |
+| Predictor | Variable explicativa utilizada por el modelo. |
+| Logit | Logaritmo natural de los momios. |
+| Odds | Razón entre la probabilidad del evento y la de no ocurrencia. |
+| Odds ratio | Exponencial de un coeficiente logístico; razón de momios. |
+| Umbral | Valor de probabilidad utilizado para asignar una clase. |
+| Sensibilidad | Proporción de eventos reales identificados. |
+| Especificidad | Proporción de no eventos correctamente identificados. |
+| AUC | Área bajo la curva ROC. |
+| Sobreajuste | Ajuste excesivo a los datos de entrenamiento. |
+
+# .Bibliografía y recursos
+
+- James, G., Witten, D., Hastie, T. y Tibshirani, R. (2021). *An Introduction to Statistical Learning*. Springer. https://www.statlearning.com/
+- Hosmer, D. W., Lemeshow, S. y Sturdivant, R. X. (2013). *Applied Logistic Regression*. Wiley.
+- R Core Team. *R: A Language and Environment for Statistical Computing*. https://www.r-project.org/
+- Documentación de `glm()`: https://stat.ethz.ch/R-manual/R-devel/library/stats/html/glm.html
+- Documentación de `pROC`: https://cran.r-project.org/package=pROC
+- Video de apoyo 1: https://www.youtube.com/watch?v=qGpn_Ycw6T8
+- Video de apoyo 2: https://www.youtube.com/watch?v=CfdtrmjSPxU
+
+Los videos se incluyen como recursos complementarios sugeridos. El contenido del documento se desarrolla de manera autónoma y no presupone una transcripción o verificación de esos materiales.
+
+# .Conclusión
+
+La regresión logística binaria permite estimar la probabilidad de ocurrencia de un evento y reconocer factores asociados con él. En la Administración Pública puede apoyar la identificación temprana de riesgos y la mejora de procesos, siempre que se utilicen datos adecuados, se evalúe el desempeño fuera de muestra y se mantenga la supervisión humana.
+
+La utilidad de un modelo no se mide solamente por sus indicadores estadísticos: también depende de que su uso sea transparente, proporcional, justo y coherente con los fines del servicio público.
